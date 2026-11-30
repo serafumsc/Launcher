@@ -1,0 +1,7 @@
+<svg xmlns="http://w3.org" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" fill="#F4A261"/>
+  <path d="M7 9l2.5 2L12 9l2.5 2L17 9v6c0 2.8-2.2 5-5 5s-5-2.2-5-5V9z" fill="#264653"/>
+  <circle cx="9.8" cy="12.5" r="1.5" fill="#E9C46A"/>
+  <circle cx="14.2" cy="12.5" r="1.5" fill="#E9C46A"/>
+  <polygon points="12,14 10.8,15.5 13.2,15.5" fill="#E76F51"/>
+</svg>
