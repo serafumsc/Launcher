@@ -143,7 +143,13 @@ QList<BasePage*> InstallLoaderDialog::getPages()
              // Quilt
              new InstallLoaderPage("org.quiltmc.quilt-loader", "quiltmc", tr("Quilt"), Version("1.14"), profile),
              // LiteLoader
-             new InstallLoaderPage("com.mumfrey.liteloader", "liteloader", tr("LiteLoader"), {}, profile)
+             new InstallLoaderPage("com.mumfrey.liteloader", "liteloader", tr("LiteLoader"), {}, profile),
+        // Babric
+             new InstallLoaderPage("babric.loader", "fabricmc", tr("Babric"), {}, profile),
+             // Ornithe
+             new InstallLoaderPage("net.ornithemc.osl", "fabricmc", tr("Ornithe"), {}, profile),
+             // Legacy Fabric
+             new InstallLoaderPage("net.legacyfabric.fabric-loader", "fabricmc", tr("Legacy Fabric"), {}, profile)
     };
 }
 
