@@ -391,7 +391,7 @@ void WorldListPage::worldChanged([[maybe_unused]] const QModelIndex& current, [[
     }
 }
 
-void WorldListPage::on_actionDownload_Worlds_triggered() { WorldDownloadDialog dlg(m_inst, this); dlg.exec(); m_model->update(); }
+void WorldListPage::on_actionDownload_Worlds_triggered() { WorldDownloadDialog dlg(m_inst, this); dlg.exec(); modl->update(); }
 
 void WorldListPage::on_actionAdd_triggered()
 {
