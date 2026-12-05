@@ -297,7 +297,7 @@
       "url": "https://serafumsc.github.io/meta/worlds/files/Unverified_Clutches.zip"
     },
     {
-      "title": "Turnk's Practice World",
+      "title": "Turnk Practice World",
       "author": "Turnk",
       "mc_version": "1.19+",
       "category": "Clutching TierList",
@@ -356,8 +356,8 @@
       "title": "TheobaldTheBird Practice Map",
       "author": "TheobaldTheBird",
       "mc_version": "1.21.11",
-      "category": "Theo's Flock",
-      "description": "Official PvP & movement practice map (requires Fabric API & HeroBot; incompatible with Carpet).",
+      "category": "Theo Flock",
+      "description": "Official PvP & movement practice map (requires Fabric API & HeroBot).",
       "url": "https://serafumsc.github.io/meta/worlds/files/TheobaldTheBird_Practice_Map.zip"
     }
   ]
