@@ -173,7 +173,7 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
             e.mcVersion = obj.value("mc_version").toString(); e.category = obj.value("category").toString();
             e.description = obj.value("description").toString(); e.summary = e.description;
             e.downloadUrl = obj.value("url").toString(); e.iconUrl = obj.value("icon_url").toString();
-            e.versions.append({e.mcVersion.isEmpty() ? "Latest" : e.mcVersion, e.downloadUrl});
+            e.versions.append(WorldVersionItem{e.mcVersion.isEmpty() ? "Latest" : e.mcVersion, e.downloadUrl});
             if (!filter.isEmpty() && !e.title.toLower().contains(filter) && !e.description.toLower().contains(filter)) continue;
             if (!cat.isEmpty() && !e.category.toLower().contains(cat)) continue;
             int row = m_entries.size(); m_entries.append(e);
@@ -232,10 +232,10 @@ void WorldSourcePage::searchCurseForge(const QString& query) {
             auto files = obj.value("latestFiles").toArray();
             for (const auto& f : files) {
                 auto fo = f.toObject(); QString du = fo.value("downloadUrl").toString();
-                if (!du.isEmpty()) e.versions.append({fo.value("displayName").toString(), du});
+                if (!du.isEmpty()) e.versions.append(WorldVersionItem{fo.value("displayName").toString(), du});
             }
             if (!e.versions.isEmpty()) {
-                e.downloadUrl = e.versions.first().downloadUrl; int row = m_entries.size(); m_entries.append(e);
+                 int row = m_entries.size(); m_entries.append(e);
                 auto* it = new QListWidgetItem(icon(), e.title, m_listWidget);
                 it->setData(Qt::UserRole, e.summary); fetchIcon(row, e.iconUrl);
             }
@@ -262,7 +262,7 @@ void WorldSourcePage::searchPlanetMinecraft(const QString& query) {
             auto m = it.next();
             WorldEntry e; e.pageUrl = "https://www.planetminecraft.com/project/" + m.captured(1);
             e.title = m.captured(2).trimmed(); e.summary = "PlanetMinecraft -- " + e.pageUrl; e.description = e.summary;
-            e.versions.append({"Open on PlanetMinecraft.com", ""});
+            e.versions.append(WorldVersionItem{"Open on PlanetMinecraft.com", ""});
             m_entries.append(e);
             auto* item = new QListWidgetItem(icon(), e.title, m_listWidget);
             item->setData(Qt::UserRole, e.summary);
@@ -276,7 +276,7 @@ void WorldSourcePage::onSelectionChanged() {
     if (row < 0 || row >= m_entries.size()) { m_installBtn->setEnabled(false); return; }
     const auto& e = m_entries[row];
     for (const auto& v : e.versions) m_versionBox->addItem(v.label, v.downloadUrl);
-    if (m_versionBox->count() == 0) m_versionBox->addItem("Latest Version", e.downloadUrl);
+    if (m_versionBox->count() == 0) m_versionBox->addItem("Latest Version", QString());
     QString html = QString("<h3>%1</h3>").arg(e.title.toHtmlEscaped());
     if (!e.pageUrl.isEmpty()) html += QString("<p><a href=\"%1\">Open on Web</a></p>").arg(e.pageUrl);
     html += QString("<p>%1</p>").arg(e.description.toHtmlEscaped());
