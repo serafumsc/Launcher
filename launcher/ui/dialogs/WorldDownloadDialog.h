@@ -6,9 +6,28 @@
 #include <QTextBrowser>
 #include <QComboBox>
 #include <QLabel>
+#include <Map>
 #include "BaseInstance.h"
 #include "ui/pages/BasePage.h"
 #include "ui/pages/BasePageProvider.h"
+
+struct WorldVersionItem {
+    QString label;
+    QString downloadUrl;
+};
+
+struct WorldEntry {
+    QString title;
+    QString author;
+    QString mcVersion;
+    QString category;
+    QString summary;
+    QString description;
+    QString pageUrl;
+    QString iconUrl;
+    QString projectId;
+    QList<WorldVersionItem> versions;
+};
 
 class WorldSourcePage : public QWidget, public BasePage {
     Q_OBJECT
@@ -27,17 +46,19 @@ private:
     void loadCustomJson(const QString& url);
     void searchModrinth(const QString& query);
     void searchCurseForge(const QString& query);
+    void searchPlanetMinecraft(const QString& query);
+    void fetchIcon(int row, const QString& url);
     void installZipUrl(const QString& url, const QString& worldFolderName);
     SourceType m_type;
     BaseInstance* m_instance;
     QLineEdit* m_searchEdit;
     QComboBox* m_categoryBox;
-    
+    QComboBox* m_sortBox;
     QListWidget* m_listWidget;
     QTextBrowser* m_descBrowser;
+    QComboBox* m_versionBox;
     QPushButton* m_installBtn;
     QLabel* m_statusLabel;
-    struct WorldEntry { QString title, author, mcVersion, category, description, downloadUrl, projectId; };
     QList<WorldEntry> m_entries;
 };
 
