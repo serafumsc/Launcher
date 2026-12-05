@@ -1,0 +1,364 @@
+{
+  "worlds": [
+    {
+      "title": "Fruitberries Parkour Gauntlet 1",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.16+",
+      "category": "Gauntlet TierList",
+      "description": "First official Fruitberries Parkour Gauntlet map.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Fruitberries_Parkour_Gauntlet_1.zip"
+    },
+    {
+      "title": "Fruitberries Parkour Gauntlet 2",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.16+",
+      "category": "Gauntlet TierList",
+      "description": "Second official Fruitberries Parkour Gauntlet map.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Fruitberries_Parkour_Gauntlet_2.zip"
+    },
+    {
+      "title": "Fruitberries Parkour Gauntlet 3 (Y=BUILD HEIGHT)",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.16+",
+      "category": "Gauntlet TierList",
+      "description": "Build height parkour gauntlet challenge.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Fruitberries_Parkour_Gauntlet_3.zip"
+    },
+    {
+      "title": "Fruitberries Parkour Gauntlet 4",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.20+",
+      "category": "Gauntlet TierList",
+      "description": "Fourth official Fruitberries Parkour Gauntlet map.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Fruitberries_Parkour_Gauntlet_4.zip"
+    },
+    {
+      "title": "Fruitberries Parkour Gauntlet Rush",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Fast-paced parkour gauntlet rush.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Fruitberries_Parkour_Gauntlet_Rush.zip"
+    },
+    {
+      "title": "holidays!",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Holiday themed gauntlet map.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/holidays.zip"
+    },
+    {
+      "title": "Tartarus",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Hardcore gauntlet course.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Tartarus.zip"
+    },
+    {
+      "title": "Triple Trials",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Three-stage gauntlet trial.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Triple_Trials.zip"
+    },
+    {
+      "title": "Mace Parkour",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "1.21 Mace wind-charge parkour gauntlet.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Mace_Parkour.zip"
+    },
+    {
+      "title": "Spleefy",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Spleef-based movement gauntlet.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Spleefy.zip"
+    },
+    {
+      "title": "Unnerfed ItsOasis Gauntlet",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Original unnerfed version of ItsOasis Gauntlet.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Unnerfed_ItsOasis_Gauntlet.zip"
+    },
+    {
+      "title": "HARDER ItsOasis Gauntlet",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Increased difficulty variant of ItsOasis Gauntlet.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/HARDER_ItsOasis_Gauntlet.zip"
+    },
+    {
+      "title": "EVEN Harder ItsOasis Gauntlet",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Extreme difficulty variant of ItsOasis Gauntlet.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/EVEN_Harder_ItsOasis_Gauntlet.zip"
+    },
+    {
+      "title": "Nya Nya",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Gauntlet TierList community map.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Nya_Nya.zip"
+    },
+    {
+      "title": "Turnk Mastered Gauntlet",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Mastered gauntlet course by Turnk.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Turnk_Mastered_Gauntlet.zip"
+    },
+    {
+      "title": "TriedYapper Parkour Gauntlet",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Parkour gauntlet by TriedYapper.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/TriedYapper_Parkour_Gauntlet.zip"
+    },
+    {
+      "title": "Rail Run",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Minecart and rail parkour gauntlet.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Rail_Run.zip"
+    },
+    {
+      "title": "The most ANXIOUS Parkour Gauntlet",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "High-tension parkour gauntlet.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/The_most_ANXIOUS_Parkour_Gauntlet.zip"
+    },
+    {
+      "title": "Duo Parkour Gauntlet",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Two-player co-op parkour gauntlet.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Duo_Parkour_Gauntlet.zip"
+    },
+    {
+      "title": "PigGod Gauntlets",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Gauntlet collection by PigGod.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/PigGod_Gauntlets.zip"
+    },
+    {
+      "title": "Baablu Parkour Gauntlet 1",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "First Baablu parkour gauntlet.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Baablu_Parkour_Gauntlet_1.zip"
+    },
+    {
+      "title": "Baablu Parkour Gauntlet 2 (MLG CACTUS)",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Second Baablu gauntlet featuring MLG Cactus.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Baablu_Parkour_Gauntlet_2.zip"
+    },
+    {
+      "title": "Gonk_e Mace Gauntlet",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Mace gauntlet by Gonk_e.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Gonk_e_Mace_Gauntlet.zip"
+    },
+    {
+      "title": "Prison break 1 & 2",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Prison break parkour gauntlet maps 1 and 2.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Prison_break_1_2.zip"
+    },
+    {
+      "title": "Abyssal Spleef Trident",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Trident and spleef gauntlet by Abyssal.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Abyssal_Spleef_Trident.zip"
+    },
+    {
+      "title": "Abyssal Trident Course",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Riptide trident course by Abyssal.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Abyssal_Trident_Course.zip"
+    },
+    {
+      "title": "Trident Trickshots",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Trident trickshot gauntlet.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Trident_Trickshots.zip"
+    },
+    {
+      "title": "Candy Land",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Candy themed gauntlet map.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Candy_Land.zip"
+    },
+    {
+      "title": "Mushroom Valley",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Mushroom biome gauntlet course.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Mushroom_Valley.zip"
+    },
+    {
+      "title": "Clutches Tierlist World V5",
+      "author": "Clutching TierList",
+      "mc_version": "1.21 - 1.21.5+",
+      "category": "Clutching TierList",
+      "description": "Latest official Clutching TierList training world V5.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Clutches_Tierlist_World_V5.zip"
+    },
+    {
+      "title": "Clutches List World V4.1",
+      "author": "Clutching TierList",
+      "mc_version": "1.20+",
+      "category": "Clutching TierList",
+      "description": "Clutching TierList world V4.1.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Clutches_List_World_V4.1.zip"
+    },
+    {
+      "title": "Clutches List World V4",
+      "author": "Clutching TierList",
+      "mc_version": "1.20+",
+      "category": "Clutching TierList",
+      "description": "Clutching TierList world V4 (+15 clutches).",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Clutches_List_World_V4.zip"
+    },
+    {
+      "title": "Clutches List World V3",
+      "author": "Clutching TierList",
+      "mc_version": "1.20+",
+      "category": "Clutching TierList",
+      "description": "Clutching TierList world V3 (+50 clutches in T2).",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Clutches_List_World_V3.zip"
+    },
+    {
+      "title": "Clutches List World V2",
+      "author": "Clutching TierList",
+      "mc_version": "1.19+",
+      "category": "Clutching TierList",
+      "description": "Clutching TierList world V2.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Clutches_List_World_V2.zip"
+    },
+    {
+      "title": "Clutches List World V1",
+      "author": "Clutching TierList",
+      "mc_version": "1.19+",
+      "category": "Clutching TierList",
+      "description": "Original T0-T4 Clutching TierList world.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Clutches_List_World_V1.zip"
+    },
+    {
+      "title": "ItsOasis Gauntlet (Clutching)",
+      "author": "Clutching TierList",
+      "mc_version": "1.21+",
+      "category": "Clutching TierList",
+      "description": "Auto-items clutching gauntlet variant.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/ItsOasis_Gauntlet.zip"
+    },
+    {
+      "title": "Unverified Clutches",
+      "author": "Clutching TierList",
+      "mc_version": "1.21+",
+      "category": "Clutching TierList",
+      "description": "70 different unverified HT1 clutches.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Unverified_Clutches.zip"
+    },
+    {
+      "title": "Turnk's Practice World",
+      "author": "Turnk",
+      "mc_version": "1.19+",
+      "category": "Clutching TierList",
+      "description": "Clutching practice world by Turnk.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Turnks_Practice_World.zip"
+    },
+    {
+      "title": "craft_practice",
+      "author": "Clutching TierList",
+      "mc_version": "1.19+",
+      "category": "Clutching TierList",
+      "description": "Boat, ladder, hay bale and bucket craft clutch practice with timer.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/craft_practice.zip"
+    },
+    {
+      "title": "Fruitbridging List World v1.5",
+      "author": "abyssal",
+      "mc_version": "1.21.0 - 1.21.1",
+      "category": "Fruitbridging TierList",
+      "description": "Official Fruitbridging TierList map v1.5.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Fruitbridging_List_World_v1.5.zip"
+    },
+    {
+      "title": "Fruitbridging List Map 1.4",
+      "author": "Fruitbridging TierList",
+      "mc_version": "1.21+",
+      "category": "Fruitbridging TierList",
+      "description": "Fruitbridging map 1.4 with revamped lobby.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Fruitbridging_Map_1.4.zip"
+    },
+    {
+      "title": "Fruitbridging List World v1.3",
+      "author": "Fruitbridging TierList",
+      "mc_version": "1.20+",
+      "category": "Fruitbridging TierList",
+      "description": "Fruitbridging TierList world v1.3.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Fruitbridging_List_World_v1.3.zip"
+    },
+    {
+      "title": "Fruitbridging List World v1.2",
+      "author": "armyssal",
+      "mc_version": "1.20+",
+      "category": "Fruitbridging TierList",
+      "description": "Fruitbridging TierList world v1.2.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Fruitbridging_List_World_v1.2.zip"
+    },
+    {
+      "title": "Fruitbridging List World v1.1",
+      "author": "Turnk",
+      "mc_version": "1.20+",
+      "category": "Fruitbridging TierList",
+      "description": "First Fruitbridging TierList world v1.1.",
+      "url": "https://serafumsc.github.io/meta/worlds/files/Fruitbridging_List_World_v1.1.zip"
+    },
+    {
+      "title": "TheobaldTheBird Practice Map",
+      "author": "TheobaldTheBird",
+      "mc_version": "1.21.11",
+      "category": "Theo's Flock",
+      "description": "Official PvP & movement practice map (requires Fabric API & HeroBot; incompatible with Carpet).",
+      "url": "https://serafumsc.github.io/meta/worlds/files/TheobaldTheBird_Practice_Map.zip"
+    }
+  ]
+}
