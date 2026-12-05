@@ -1,0 +1,116 @@
+{
+  "worlds": [
+    {
+      "title": "Clutches Tierlist World V5",
+      "author": "Clutching TierList",
+      "mc_version": "1.21 - 1.21.1",
+      "category": "Clutching TierList",
+      "description": "Official Clutching TierList training world V5.",
+      "url": "https://github.ioClutches_Tierlist_World_V5.zip"
+    },
+    {
+      "title": "ItsOasis Gauntlet",
+      "author": "Clutching TierList",
+      "mc_version": "1.21+",
+      "category": "Clutching TierList",
+      "description": "Clutching gauntlet map from Clutching TierList Discord.",
+      "url": "https://github.ioItsOasis_Gauntlet.zip"
+    },
+    {
+      "title": "Unverified Clutches",
+      "author": "Clutching TierList",
+      "mc_version": "1.21+",
+      "category": "Clutching TierList",
+      "description": "Unverified clutches collection from Clutching TierList.",
+      "url": "https://github.ioUnverified_Clutches.zip"
+    },
+    {
+      "title": "Fruitberries Parkour Gauntlet Rush",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Official Gauntlet TierList parkour rush map.",
+      "url": "https://github.ioFruitberries_Parkour_Gauntlet_Rush.zip"
+    },
+    {
+      "title": "Fruitberries Parkour Gauntlet 2",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Second official Fruitberries Parkour Gauntlet map.",
+      "url": "https://github.ioFruitberries_Parkour_Gauntlet_2.zip"
+    },
+    {
+      "title": "HARDER ItsOasis Gauntlet",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Harder difficulty variant of ItsOasis Gauntlet.",
+      "url": "https://github.ioHARDER_ItsOasis_Gauntlet.zip"
+    },
+    {
+      "title": "EVEN Harder ItsOasis Gauntlet",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Extreme difficulty variant of ItsOasis Gauntlet.",
+      "url": "https://github.ioEVEN_Harder_ItsOasis_Gauntlet.zip"
+    },
+    {
+      "title": "holidays!",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Gauntlet TierList community map.",
+      "url": "https://github.ioholidays.zip"
+    },
+    {
+      "title": "Tartarus",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Gauntlet TierList community map.",
+      "url": "https://github.ioTartarus.zip"
+    },
+    {
+      "title": "Triple Trials",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Gauntlet TierList community map.",
+      "url": "https://github.ioTriple_Trials.zip"
+    },
+    {
+      "title": "Mace Parkour",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Mace parkour map from Gauntlet TierList.",
+      "url": "https://github.ioMace_Parkour.zip"
+    },
+    {
+      "title": "Spleefy",
+      "author": "Gauntlet TierList",
+      "mc_version": "1.21+",
+      "category": "Gauntlet TierList",
+      "description": "Spleefy map from Gauntlet TierList.",
+      "url": "https://github.ioSpleefy.zip"
+    },
+    {
+      "title": "Fruitbridging List World v1.5",
+      "author": "Fruitbridging TierList",
+      "mc_version": "1.21.0 - 1.21.1",
+      "category": "Fruitbridging TierList",
+      "description": "Official Fruitbridging TierList map v1.5.",
+      "url": "https://github.ioFruitbridging_List_World_v1.5.zip"
+    },
+    {
+      "title": "TheobaldTheBird Practice Map",
+      "author": "TheobaldTheBird",
+      "mc_version": "1.21.11",
+      "category": "Theo's Flock",
+      "description": "Official PvP & movement practice map (requires Fabric API & HeroBot).",
+      "url": "https://github.ioTheobaldTheBird_Practice_Map.zip"
+    }
+  ]
+}

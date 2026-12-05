@@ -1,0 +1,12 @@
+{
+  "worlds": [
+    {
+      "title": "Draftout Official Map Pack",
+      "author": "Draftout",
+      "mc_version": "1.21+",
+      "category": "Draftout",
+      "description": "Official competitive map from Draftout.",
+      "url": "https://github.ioDraftout_Official.zip"
+    }
+  ]
+}
