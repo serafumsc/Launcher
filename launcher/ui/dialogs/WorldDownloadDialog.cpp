@@ -60,7 +60,7 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
 
     connect(searchBtn, &QPushButton::clicked, this, &WorldSourcePage::onSearch);
     connect(m_searchEdit, &QLineEdit::returnPressed, this, &WorldSourcePage::onSearch);
-    connect(m_categoryBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &WorldSourcePage::onSearch);
+    connect(m_categoryBox, &QComboBox::currentIndexChanged, this, &WorldSourcePage::onSearch);
     connect(m_listWidget, &QListWidget::currentRowChanged, this, &WorldSourcePage::onSelectionChanged);
     connect(m_installBtn, &QPushButton::clicked, this, &WorldSourcePage::onInstallClicked);
 
@@ -93,7 +93,9 @@ QIcon WorldSourcePage::icon() const {
 QString WorldSourcePage::id() const { return displayName().toLower(); }
 
 void WorldSourcePage::onSearch() {
-    m_listWidget->clear(); m_entries.clear(); m_installBtn->setEnabled(false);
+    m_listWidget->clear();
+    m_entries.clear();
+    m_installBtn->setEnabled(false);
     QString q = m_searchEdit->text().trimmed();
     if (m_type == SourceType::Modrinth) searchModrinth(q);
     else if (m_type == SourceType::CurseForge) searchCurseForge(q);
@@ -108,7 +110,7 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
     QNetworkRequest req{QUrl(url)};
     req.setRawHeader("User-Agent", "PineconeMC/1.0");
     auto* reply = APPLICATION->network()->get(req);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+    connect(reply, &QnetworkReply::finished, this, [this, reply]() {
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError) { m_statusLabel->setText(reply->errorString()); return; }
         auto arr = QJsonDocument::fromJson(reply->readAll()).object().value("worlds").toArray();
@@ -116,7 +118,13 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
         QString cat = m_categoryBox->currentData().toString().toLower();
         for (const auto& val : arr) {
             auto obj = val.toObject();
-            WorldEntry e{obj.value("title").toString(), obj.value("author").toString(), obj.value("mc_version").toString(), obj.value("category").toString(), obj.value("description").toString(), obj.value("url").toString(), ""};
+            WorldEntry e;
+            e.title = obj.value("title").toString();
+            e.author = obj.value("author").toString();
+            e.mcVersion = obj.value("mc_version").toString();
+            e.category = obj.value("category").toString();
+            e.description = obj.value("description").toString();
+            e.downloadUrl = obj.value("url").toString();
             if (!filter.isEmpty() && !e.title.toLower().contains(filter) && !e.description.toLower().contains(filter)) continue;
             if (!cat.isEmpty() && !e.category.toLower().contains(cat)) continue;
             m_entries.append(e);
@@ -138,11 +146,15 @@ void WorldSourcePage::searchModrinth(const QString& query) {
         auto hits = QJsonDocument::fromJson(reply->readAll()).object().value("hits").toArray();
         for (const auto& h : hits) {
             auto obj = h.toObject();
-            WorldEntry e1;obj.contains("title"); e1.title = obj.value("title").toString(); e1.author = obj.value("author").toString();
-            e1.description = obj.value("description").toString(); e1.projectId = obj.value("project_id").toString();
-            m_entries.append(e1); m_listWidget->addItem(e1.title + " (by " + e1.author + ")");
+            WorldEntry e;
+            e.title = obj.value("title").toString();
+            e.author = obj.value("author").toString();
+            e.description = obj.value("description").toString();
+            e.projectId = obj.value("project_id").toString();
+            m_entries.append(e);
+            m_listWidget->addItem(e.title + " (by " + e.author + ")");
         }
-        m_statusLabel->setText(tr("Found %1 projects").arg(m_entries.size()));
+        m_statusLabel->setText(tr("Found %1 worlds").arg(m_entries.size()));
     });
 }
 
@@ -152,7 +164,7 @@ void WorldSourcePage::searchCurseForge(const QString& query) {
     QUrlQuery q; q.addQueryItem("gameId", "432"); q.addQueryItem("classId", "17");
     if (!query.isEmpty()) q.addQueryItem("searchFilter", query);
     url.setQuery(q);
-    QNetworkRequest req(url); req.setRawHeader("x-api-key", "$2a$10$bL4iIL5pUWqfcO7KfTNrxReak/d2P/2R2.p72b.0J5l.0q/5O4jG");
+    QNetworkRequest req(url); req.setRawHeader("x-api-key", "$2a$10$bL4bIL5pUWqfcO7KfTNrxReak/d2P/2R2.p72b.0J5l.0q/5O4jG");
     auto* reply = APPLICATION->network()->get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         reply->deleteLater();
@@ -160,15 +172,16 @@ void WorldSourcePage::searchCurseForge(const QString& query) {
         auto data = QJsonDocument::fromJson(reply->readAll()).object().value("data").toArray();
         for (const auto& item : data) {
             auto obj = item.toObject();
-            WorldEntry e1; e1.title = obj.value("name").toString(); e1.description = obj.value("summary").toString();
+            WorldEntry e;
+            e.title = obj.value("name").toString();
+            e.description = obj.value("summary").toString();
             auto files = obj.value("latestFiles").toArray();
-            if (!files.isEmpty()) e1.downloadUrl = files.first().toObject().value("downloadUrl").toString();
-            if (!e1.downloadUrl.isEmpty()) { m_entries.append(e1); m_listWidget->addItem(e1.title); }
+            if (!files.isEmpty()) e.downloadUrl = files.first().toObject().value("downloadUrl").toString();
+            if (!e.downloadUrl.isEmpty()) { m_entries.append(e); m_listWidget->addItem(e.title); }
         }
         m_statusLabel->setText(tr("Found %1 worlds").arg(m_entries.size()));
     });
 }
-
 void WorldSourcePage::onSelectionChanged() {
     int row = m_listWidget->currentRow();
     if (row < 0 || row >= m_entries.size()) { m_installBtn->setEnabled(false); return; }
@@ -196,20 +209,37 @@ void WorldSourcePage::onInstallClicked() {
         });
     }
 }
+
 void WorldSourcePage::installZipUrl(const QString& url, const QString& worldFolderName) {
-    m_installBtn->setEnabled(false); m_statusLabel->setText(tr("Downloading %1...").arg(worldFolderName));
-        QTemporaryDir tempDir; if (!tempDir.isValid()) return;
-        QString zipPath = tempDir.filePath("world.zip"); QFile f(zipPath);
+    m_installBtn->setEnabled(false);
+    m_statusLabel->setText(tr("Downloading %1...").arg(worldFolderName));
+    QNetworkRequest req{QUrl(url)};
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    auto* reply = APPLICATION->network()->get(req);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, worldFolderName]() {
+        reply->deleteLater();
+        m_installBtn->setEnabled(true);
+        if (reply->error() != QNetworkReply::NoError) { m_statusLabel->setText(reply->errorString()); return; }
+        QTemporaryDir tempDir;
+        if (!tempDir.isValid()) return;
+        QString zipPath = tempDir.filePath("world.zip");
+        QFile f(zipPath);
         if (!f.open(QIODevice::WriteOnly)) return;
-        f.write(reply->readAll()); f.close();
+        f.write(reply->readAll());
+        f.close();
         QString extractDir = tempDir.filePath("extracted");
         if (!MMCZip::extractDir(zipPath, extractDir)) { m_statusLabel->setText(tr("Failed to extract zip")); return; }
-         QString srcDir; QDirIterator it(extractDir, QStringList() << "level.dat", QDir::Files, QDirIterator::Subdirectories);
+        QString srcDir;
+        QDirIterator it(extractDir, QStringList() << "level.dat", QDir::Files, QDirIterator::Subdirectories);
         if (it.hasNext()) { it.next(); srcDir = QFileInfo(it.filePath()).absolutePath(); }
         else { m_statusLabel->setText(tr("No level.dat found in zip")); return; }
-        QString savesDir = FS::PathCombine(m_instance->gameRoot(), "saves"); FS::ensureFolderPathExists(savesDir);
-        QString name = FS::RemoveInvalidFilenameChars(worldFolderName, '_'); if (name.isEmpty()) name = "World";
-        QString destDir = FS::PathCombine(savesDir, name); int i = 1; while (QDir(destDir).exists()) destDir = FS::PathCombine(savesDir, QString("%1_%2").arg(name).arg(i++));
+        QString savesDir = FS::PathCombine(m_instance->gameRoot(), "saves");
+        FS::ensureFolderPathExists(savesDir);
+        QString name = FS::RemoveInvalidFilenameChars(worldFolderName, '_');
+        if (name.isEmpty()) name = "World";
+        QString destDir = FS::PathCombine(savesDir, name);
+        int i = 1;
+        while (QDir(destDir).exists()) destDir = FS::PathCombine(savesDir, QString("%1_%2").arg(name).arg(i++));
         if (FS::copy(srcDir, destDir)()) { m_statusLabel->setText(tr("Installed!")); QMessageBox::information(this, tr("World Installed"), tr("World '%1' installed!").arg(worldFolderName)); }
     });
 }
@@ -217,11 +247,9 @@ void WorldSourcePage::installZipUrl(const QString& url, const QString& worldFold
 WorldDownloadDialog::WorldDownloadDialog(BaseInstance* instance, QWidget* parent) : QDialog(parent), m_instance(instance) {
     setWindowTitle(tr("Download Worlds")); resize(860, 560);
     auto* layout = new QVBoxLayout(this); layout->addWidget(new PageContainer(this, QString(), this), 1);
-    auto* box = new QDialogButtonBox(QDialogButtonBox::Close, this);
-    connect(box, &QDialogButtonBox::rejected, this, &QDialog::reject);
-    layout->addWidget(box);
+    auto* box = new QDialogButtonBox(QDialogButtonBox::Close, this); connect(box, &QDIalogButtonBox::rejected, this, &QDialogButtonBox::reject); layout->addWidget(box);
 }
 
-PList<BasePage*> WorldDownloadDialog::getPages() {
+QList<BasePage*> WorldDownloadDialog::getPages() {
     return { new WorldSourcePage(WorldSourcePage::SourceType::Modrinth, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::CurseForge, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::PlanetMinecraft, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::Discord, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::Speedrunning, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::Draftout, m_instance, this) };
 }
