@@ -256,7 +256,7 @@ void WorldSourcePage::searchPlanetMinecraft(const QString& query) {
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError) { m_statusLabel->setText(reply->errorString()); return; }
         QString html = QString::fromUtf8(reply->readAll());
-        QRegularExpression re("<a href=\"/project/([^\/\"+]+/)\"[^>]*class=\"r-title\"[^>]*>([^<]+)</a>");
+        QRegularExpression re(QStringLiteral("<a href=\"/project/([^/\"]+)/\"[^>]*class=\"r-title\"[^>]*>([^<]+)</a>"));
         auto it = re.globalMatch(html);
         while (it.hasNext()) {
             auto m = it.next();
