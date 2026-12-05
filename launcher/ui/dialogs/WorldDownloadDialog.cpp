@@ -110,7 +110,7 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
     QNetworkRequest req{QUrl(url)};
     req.setRawHeader("User-Agent", "PineconeMC/1.0");
     auto* reply = APPLICATION->network()->get(req);
-    connect(reply, &QnetworkReply::finished, this, [this, reply]() {
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError) { m_statusLabel->setText(reply->errorString()); return; }
         auto arr = QJsonDocument::fromJson(reply->readAll()).object().value("worlds").toArray();
@@ -140,7 +140,7 @@ void WorldSourcePage::searchModrinth(const QString& query) {
     url.setQuery(q);
     QNetworkRequest req(url); req.setRawHeader("User-Agent", "PineconeMC/1.0");
     auto* reply = APPLICATION->network()->get(req);
-    connect(reply, &QnetworkReply::finished, this, [this, reply]() {
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError) { m_statusLabel->setText(reply->errorString()); return; }
         auto hits = QJsonDocument::fromJson(reply->readAll()).object().value("hits").toArray();
@@ -201,7 +201,7 @@ void WorldSourcePage::onInstallClicked() {
         auto* reply = APPLICATION->network()->get(req);
         connect(reply, &QNetworkReply::finished, this, [this, reply, e]() {
             reply->deleteLater();
-            auto arr = QJsonDocument::fromJson(reply->readAll()).toArray();
+            auto arr = QJsonDocument::fromJson(reply->readAll()).array();
             if (!arr.isEmpty()) {
                 auto files = arr.first().toObject().value("files").toArray();
                 if (!files.isEmpty()) installZipUrl(files.first().toObject().value("url").toString(), e.title);
@@ -247,7 +247,7 @@ void WorldSourcePage::installZipUrl(const QString& url, const QString& worldFold
 WorldDownloadDialog::WorldDownloadDialog(BaseInstance* instance, QWidget* parent) : QDialog(parent), m_instance(instance) {
     setWindowTitle(tr("Download Worlds")); resize(860, 560);
     auto* layout = new QVBoxLayout(this); layout->addWidget(new PageContainer(this, QString(), this), 1);
-    auto* box = new QDialogButtonBox(QDialogButtonBox::Close, this); connect(box, &QDIalogButtonBox::rejected, this, &QDialogButtonBox::reject); layout->addWidget(box);
+    auto* box = new QDialogButtonBox(QDialogButtonBox::Close, this); connect(box, &QDialogButtonBox::rejected, this, &QDialogButtonBox::reject); layout->addWidget(box);
 }
 
 QList<BasePage*> WorldDownloadDialog::getPages() {
