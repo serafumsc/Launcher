@@ -21,8 +21,7 @@ runs:
     # NOTE: Installed on MinGW as well for SignTool
     - name: Enter VS Developer shell
       if: ${{ runner.os == 'Windows' }}
-      continue-on-error: true
-        uses: ilammy/msvc-dev-cmd@v1
+      uses: ilammy/msvc-dev-cmd@v1
       with:
         arch: ${{ inputs.vcvars-arch }}
         vsversion: 2022
