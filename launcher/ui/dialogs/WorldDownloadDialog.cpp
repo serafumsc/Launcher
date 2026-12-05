@@ -172,8 +172,8 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
             WorldEntry e; e.title = obj.value("title").toString(); e.author = obj.value("author").toString();
             e.mcVersion = obj.value("mc_version").toString(); e.category = obj.value("category").toString();
             e.description = obj.value("description").toString(); e.summary = e.description;
-            e.downloadUrl = obj.value("url").toString(); e.iconUrl = obj.value("icon_url").toString();
-            e.versions.append(WorldVersionItem{e.mcVersion.isEmpty() ? "Latest" : e.mcVersion, e.downloadUrl});
+            QString du = obj.value("url").toString(); e.iconUrl = obj.value("icon_url").toString();
+            e.versions.append(WorldVersionItem{e.mcVersion.isEmpty() ? "Latest" : e.mcVersion, du});
             if (!filter.isEmpty() && !e.title.toLower().contains(filter) && !e.description.toLower().contains(filter)) continue;
             if (!cat.isEmpty() && !e.category.toLower().contains(cat)) continue;
             int row = m_entries.size(); m_entries.append(e);
