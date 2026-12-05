@@ -335,7 +335,7 @@ void WorldSourcePage::installZipUrl(const QString& url, const QString& worldFold
 WorldDownloadDialog::WorldDownloadDialog(BaseInstance* instance, QWidget* parent) : QDialog(parent), m_instance(instance) {
     setWindowTitle(tr("Download Worlds")); resize(900, 600);
     auto* layout = new QVBoxLayout(this); layout->addWidget(new PageContainer(this, QString(), this), 1);
-    auto* box = new QDialogButtonBox(QDialogButtonBox::Close, this); connect(box, &QDialogButtonBox::rejected, this, &QDialogButtonBox::reject); layout->addWidget(box);
+    auto* box = new QDialogButtonBox(QDialogButtonBox::Close, this); connect(box, &QDialog::rejected, this, &QDialog::reject); layout->addWidget(box);
 }
 
 QList<BasePage*> WorldDownloadDialog::getPages() {
