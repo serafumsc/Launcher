@@ -34,7 +34,7 @@ public:
         p->save();
         if (opt.state & QStyle::State_Selected) p->fillRect(opt.rect, opt.palette.highlight());
         QRect iconRect(opt.rect.left() + 8, opt.rect.top() + 8, 48, 48);
-        QIcon icon = qavariant_cast<QIcon>(idx.data(Qt::DecorationRole));
+        QIcon icon = qvariant_cast<QIcon>(idx.data(Qt::DecorationRole));
         icon.paint(p, iconRect);
         QString title = idx.data(Qt::DisplayRole).toString();
         QString sub = idx.data(Qt::UserRole).toString();
@@ -104,7 +104,7 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
     connect(m_searchEdit, &QLineEdit::returnPressed, this, &WorldSourcePage::onSearch);
     connect(m_categoryBox, &QComboBox::currentIndexChanged, this, &WorldSourcePage::onSearch);
     connect(m_sortBox, &QComboBox::currentIndexChanged, this, &WorldSourcePage::onSearch);
-    connect(m_listWidget, &QLIstWidget::currentRowChanged, this, &WorldSourcePage::onSelectionChanged);
+    connect(m_listWidget, &QListWidget::currentRowChanged, this, &WorldSourcePage::onSelectionChanged);
     connect(m_installBtn, &QPushButton::clicked, this, &WorldSourcePage::onInstallClicked);
 
     onSearch();
@@ -341,3 +341,4 @@ WorldDownloadDialog::WorldDownloadDialog(BaseInstance* instance, QWidget* parent
 QList<BasePage*> WorldDownloadDialog::getPages() {
     return { new WorldSourcePage(WorldSourcePage::SourceType::Modrinth, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::CurseForge, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::PlanetMinecraft, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::Discord, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::Speedrunning, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::Draftout, m_instance, this) };
 }
+
