@@ -53,6 +53,9 @@ const QMap<QString, ModloaderMapEntry> Component::KNOWN_MODLOADERS = {
     { "net.neoforged", { ModPlatform::NeoForge, { "net.minecraftforge", "net.fabricmc.fabric-loader", "org.quiltmc.quilt-loader" } } },
     { "net.minecraftforge", { ModPlatform::Forge, { "net.neoforged", "net.fabricmc.fabric-loader", "org.quiltmc.quilt-loader" } } },
     { "net.fabricmc.fabric-loader", { ModPlatform::Fabric, { "net.minecraftforge", "net.neoforged", "org.quiltmc.quilt-loader" } } },
+    { "babric.loader", { ModPlatform::Fabric, { "net.minecraftforge", "net.neoforged", "org.quiltmc.quilt-loader", "net.fabricmc.fabric-loader", "net.ornithemc.osl", "net.legacyfabric.fabric-loader" } } },
+    { "net.ornithemc.osl", { ModPlatform::Fabric, { "net.minecraftforge", "net.neoforged", "org.quiltmc.quilt-loader", "net.fabricmc.fabric-loader", "babric.loader", "net.legacyfabric.fabric-loader" } } },
+    { "net.legacyfabric.fabric-loader", { ModPlatform::Fabric, { "net.minecraftforge", "net.neoforged", "org.quiltmc.quilt-loader", "net.fabricmc.fabric-loader", "babric.loader", "net.ornithemc.osl" } } },
     { "org.quiltmc.quilt-loader", { ModPlatform::Quilt, { "net.minecraftforge", "net.neoforged", "net.fabricmc.fabric-loader" } } },
     { "com.mumfrey.liteloader", { ModPlatform::LiteLoader, {} } }
 };
