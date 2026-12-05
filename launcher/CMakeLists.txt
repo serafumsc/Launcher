@@ -1103,6 +1103,8 @@ SET(LAUNCHER_SOURCES
     ui/dialogs/VersionSelectDialog.cpp
     ui/dialogs/VersionSelectDialog.h
     ui/dialogs/ResourceDownloadDialog.cpp
+    ui/dialogs/WorldDownloadDialog.cpp
+    ui/dialogs/WorldDownloadDialog.h
     ui/dialogs/ResourceDownloadDialog.h
     ui/dialogs/ScrollMessageBox.cpp
     ui/dialogs/ScrollMessageBox.h

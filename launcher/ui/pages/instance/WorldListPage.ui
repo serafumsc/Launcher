@@ -82,6 +82,7 @@
    <attribute name="toolBarBreak">
     <bool>false</bool>
    </attribute>
+   <addaction name="actionDownload_Worlds"/>
    <addaction name="actionAdd"/>
    <addaction name="separator"/>
    <addaction name="actionJoin"/>
@@ -96,6 +97,11 @@
    <addaction name="actionRefresh"/>
    <addaction name="actionView_Folder"/>
   </widget>
+  <action name="actionDownload_Worlds">
+   <property name="text">
+    <string>Download Worlds...</string>
+   </property>
+  </action>
   <action name="actionAdd">
    <property name="text">
     <string>Add</string>

@@ -18,6 +18,10 @@
 
         <!-- Modrinth logo icon -->
         <file>scalable/instances/modrinth.svg</file>
+        <file>scalable/instances/discord_worlds.svg</file>
+        <file>scalable/instances/planetmc_worlds.svg</file>
+        <file>scalable/instances/speedrun_worlds.svg</file>
+        <file>scalable/instances/draftout_worlds.svg</file>
 
         <!-- A proxy icon. Our own. SSSsss -->
         <file>scalable/proxy.svg</file>

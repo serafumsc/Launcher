@@ -1,3 +1,4 @@
+#include "ui/dialogs/WorldDownloadDialog.h"
 // SPDX-License-Identifier: GPL-3.0-only
 /*
  *  Prism Launcher - Minecraft Launcher
@@ -77,6 +78,7 @@ class WorldListProxyModel : public QSortFilterProxyModel {
             auto iconFile = worlds->data(sourceIndex, WorldList::IconFileRole).toString();
             if (iconFile.isNull()) {
                 // NOTE: Minecraft uses the same placeholder for servers AND worlds
+
                 return QIcon::fromTheme("unknown_server");
             }
             return QIcon(iconFile);
@@ -388,6 +390,8 @@ void WorldListPage::worldChanged([[maybe_unused]] const QModelIndex& current, [[
         ui->toolBar->removeAction(ui->actionJoin);
     }
 }
+
+void WorldListPage::on_actionDownload_Worlds_triggered() { WorldDownloadDialog dlg(m_inst, this); dlg.exec(); m_model->update(); }
 
 void WorldListPage::on_actionAdd_triggered()
 {

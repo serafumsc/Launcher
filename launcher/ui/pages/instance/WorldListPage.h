@@ -92,6 +92,7 @@ class WorldListPage : public QMainWindow, public BasePage {
     void on_actionCopy_Seed_triggered();
     void on_actionMCEdit_triggered();
     void on_actionRemove_triggered();
+    void on_actionDownload_Worlds_triggered();
     void on_actionAdd_triggered();
     void on_actionCopy_triggered();
     void on_actionRename_triggered();
