@@ -6,7 +6,6 @@
 #include <QTextBrowser>
 #include <QComboBox>
 #include <QLabel>
-#include <Map>
 #include "BaseInstance.h"
 #include "ui/pages/BasePage.h"
 #include "ui/pages/BasePageProvider.h"
