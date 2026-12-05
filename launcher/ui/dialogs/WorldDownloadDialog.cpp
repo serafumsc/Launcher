@@ -198,21 +198,13 @@ void WorldSourcePage::onInstallClicked() {
 }
 void WorldSourcePage::installZipUrl(const QString& url, const QString& worldFolderName) {
     m_installBtn->setEnabled(false); m_statusLabel->setText(tr("Downloading %1...").arg(worldFolderName));
-    QNetworkRequest req{QUrl(url)}; req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
-    auto* reply = APPLICATION->network()->get(req);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, worldFolderName]() {
-        reply->deleteLater(); m_installBtn->setEnabled(true);
-        if (reply->error() != QNetworkReply::NoError) { m_statusLabel->setText(reply->errorString()); return; }
         QTemporaryDir tempDir; if (!tempDir.isValid()) return;
         QString zipPath = tempDir.filePath("world.zip"); QFile f(zipPath);
-        if (!f.open(QIODevice::WriteOnly)) {
-            return;
-        }
-        f.write(reply->readAll());
-        f.close();
+        if (!f.open(QIODevice::WriteOnly)) return;
+        f.write(reply->readAll()); f.close();
         QString extractDir = tempDir.filePath("extracted");
         if (!MMCZip::extractDir(zipPath, extractDir)) { m_statusLabel->setText(tr("Failed to extract zip")); return; }
-        QString srcDir; QDirIterator it(extractDir, QStringList() << "level.dat", QDir::Files, QDirIterator::Subdirectories);
+         QString srcDir; QDirIterator it(extractDir, QStringList() << "level.dat", QDir::Files, QDirIterator::Subdirectories);
         if (it.hasNext()) { it.next(); srcDir = QFileInfo(it.filePath()).absolutePath(); }
         else { m_statusLabel->setText(tr("No level.dat found in zip")); return; }
         QString savesDir = FS::PathCombine(m_instance->gameRoot(), "saves"); FS::ensureFolderPathExists(savesDir);
@@ -225,9 +217,11 @@ void WorldSourcePage::installZipUrl(const QString& url, const QString& worldFold
 WorldDownloadDialog::WorldDownloadDialog(BaseInstance* instance, QWidget* parent) : QDialog(parent), m_instance(instance) {
     setWindowTitle(tr("Download Worlds")); resize(860, 560);
     auto* layout = new QVBoxLayout(this); layout->addWidget(new PageContainer(this, QString(), this), 1);
-    auto* box = new QDialogButtonBox(QDialogButtonBox::Close, this); connect(box, &QDialogButtonBox::rejected, this, &QDialog::reject); layout->addWidget(box);
+    auto* box = new QDialogButtonBox(QDialogButtonBox::Close, this);
+    connect(box, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    layout->addWidget(box);
 }
 
-QList<BasePage*> WorldDownloadDialog::getPages() {
+PList<BasePage*> WorldDownloadDialog::getPages() {
     return { new WorldSourcePage(WorldSourcePage::SourceType::Modrinth, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::CurseForge, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::PlanetMinecraft, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::Discord, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::Speedrunning, m_instance, this), new WorldSourcePage(WorldSourcePage::SourceType::Draftout, m_instance, this) };
 }
