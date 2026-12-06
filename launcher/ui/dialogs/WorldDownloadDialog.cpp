@@ -242,7 +242,7 @@ void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
         }
         m_cfOffset = offset + data.size();
         int total = doc.value("pagination").toObject().value("totalCount").toInt();
-        m_loadMoreBtn->setVisible(m_cfOffset < total); if (!m_searchEdit->text().trimmed().isEmpty() && m_cfOffset < total && !m_cfOffset == 0 && m_cfOffset < 1000) QTimer::singleShot(150, this, [this, query]() { if (m_searchEdit->text().trimmed() == query) onLoadMore(); });
+        m_loadMoreBtn->setVisible(m_cfOffset < total); if (!m_searchEdit->text().trimmed().isEmpty() && m_cfOffset < total && m_cfOffset == 0 && m_cfOffset < 1000) QTimer::singleShot(150, this, [this, query]() { if (m_searchEdit->text().trimmed() == query) onLoadMore(); });
         m_statusLabel->setText(tr("Loaded %1 of %2 worlds").arg(m_entries.size()).arg(total));
     });
 }
