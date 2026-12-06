@@ -86,7 +86,6 @@ jobs:
 
           - os: windows-2022
             artifact-name: Windows-MinGW-arm64
-          ccache: false
             cmake-preset: windows_mingw
             msystem: CLANGARM64
             vcvars-arch: amd64_arm64
