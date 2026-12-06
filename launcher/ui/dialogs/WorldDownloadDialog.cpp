@@ -162,8 +162,8 @@ void WorldSourcePage::onNewSearch() {
     m_listWidget->clear(); m_entries.clear(); m_versionBox->clear(); m_installBtn->setEnabled(false); m_cfOffset = 0;
     QString q = m_searchEdit->text().trimmed();
     if (m_type == SourceType::CurseForge) searchCurseForge(q, 0);
-    else if (m_type == SourceType::PlanetMinecraft) searchPlanetMinecraft(q);
-    else if (m_type == SourceType::MinecraftMaps) searchMinecraftMaps(q);
+    else if (m_type == SourceType::PlanetMinecraft) loadCustomJson("https://githubusercontent.com");
+    else if (m_type == SourceType::MinecraftMaps) loadCustomJson("https://githubusercontent.com");
     else if (m_type == SourceType::Discord) loadCustomJson("https://githubusercontent.com");
     else if (m_type == SourceType::Speedrunning) loadCustomJson("https://githubusercontent.com");
     else if (m_type == SourceType::Draftout) loadCustomJson("https://githubusercontent.com");
