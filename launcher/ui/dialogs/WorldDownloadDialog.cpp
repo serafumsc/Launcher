@@ -207,7 +207,6 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
 void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
     m_statusLabel->setText(tr("Searching CurseForge..."));
     QUrl url("https://curseforge.com");
-    if (!query.isEmpty()) q.addQueryItem("searchFilter", query);
     q.addQueryItem("sortField", m_sortBox->currentData().toString()); q.addQueryItem("sortOrder", "desc");
     q.addQueryItem("pageSize", "50"); q.addQueryItem("index", QString::number(offset));
     url.setQuery(q);
