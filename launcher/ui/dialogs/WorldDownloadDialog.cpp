@@ -24,6 +24,8 @@
 #include <QPixmap>
 #include <QRegularExpression>
 #include <QDesktopServices>
+#include <QScrollBar>
+#include <QTimer>
 
 class WorldCardDelegate : public QStyledItemDelegate {
 public:
@@ -57,7 +59,7 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
     auto* mainLayout = new QVBoxLayout(this);
     auto* topBar = new QHBoxLayout();
     m_searchEdit = new QLineEdit(this);
-    m_searchEdit->setPlaceholderText(tr("Search worlds..."));
+    m_searchEdit->setPlaceholderText(tr("Search worlds by name, author, tag or version...")); m_searchEdit->setClearButtonEnabled(true);
     m_categoryBox = new QComboBox(this);
     m_categoryBox->addItem(tr("All Servers"), "");
     if (m_type == SourceType::Discord) {
@@ -80,7 +82,7 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
     leftLayout->setContentsMargins(0, 0, 0, 0);
     m_listWidget = new QListWidget(leftBox);
     m_listWidget->setItemDelegate(new WorldCardDelegate(m_listWidget));
-    m_listWidget->setIconSize(QSize(48, 48));
+    m_listWidget->setIconSize(QSize(48, 48)); connect(m_listWidget->verticalScrollBar(), &QScrollBar::valueChanged, this, [this](int val) { if (m_type == SourceType::CurseForge && m_loadMoreBtn->isVisible() && this->m_loadMoreBtn->isEnabled() && val >= m_listWidget->verticalScrollBar()->maximum() - 2) onLoadMore(); });
     m_loadMoreBtn = new QPushButton(tr("Load More Worlds..."), leftBox);
     m_loadMoreBtn->setVisible(m_type == SourceType::CurseForge);
     leftLayout->addWidget(m_listWidget, 1);
@@ -194,7 +196,7 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
             QString du = obj.value("url").toString();
             e.versions.append(WorldVersionItem{e.mcVersion.isEmpty() ? "Latest" : e.mcVersion, du});
             e.summary = (e.author.isEmpty() ? "" : "By " + e.author + " • ") + e.description;
-            if (!filter.isEmpty() && !e.title.toLower().contains(filter) && !e.description.toLower().contains(filter)) continue;
+            QString haystack = (e.title + ' ' + e.author + ' ' + e.verifiedBy + ' ' + e.mcVersion + ' ' + e.tags.join(' ') + ' ' + e.description).toLower(); if (!filter.isEmpty() && !haystack.contains(filter)) continue;
             if (!cat.isEmpty() && !e.category.toLower().contains(cat)) continue;
             int row = m_entries.size(); m_entries.append(e);
             auto* it = new QListWidgetItem(icon(), e.title, m_listWidget);
@@ -208,7 +210,7 @@ void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
     m_statusLabel->setText(tr("Searching CurseForge..."));
     QUrl url("https://api.curseforge.com/v1/mods/search");
     QUrlQuery q; q.addQueryItem("gameId", "432"); q.addQueryItem("classId", "17");
-    if (!query.isEmpty()) q.addQueryItem("searchFilter", query);
+    if (!query.isEmpty()) q.addQueryItem("searchFilter", QUrl.toPercentEncoding(query));
     q.addQueryItem("sortField", m_sortBox->currentData().toString()); q.addQueryItem("sortOrder", "desc");
     q.addQueryItem("pageSize", "50"); q.addQueryItem("index", QString::number(offset));
     url.setQuery(q);
@@ -216,7 +218,7 @@ void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
     req.setRawHeader("x-api-key", APPLICATION->getFlameAPIKey().toUtf8());
     req.setRawHeader("Accept", "application/json");
     auto* reply = APPLICATION->network()->get(req);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, offset]() {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, offset, query]() { if (m_searchEdit->text().trimmed() != query) { reply->deleteLater(); return; }
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError) { m_statusLabel->setText(reply->errorString()); return; }
         auto doc = QJsonDocument::fromJson(reply->readAll()).object();
@@ -240,7 +242,7 @@ void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
         }
         m_cfOffset = offset + data.size();
         int total = doc.value("pagination").toObject().value("totalCount").toInt();
-        m_loadMoreBtn->setVisible(m_cfOffset < total);
+        m_loadMoreBtn->setVisible(m_cfOffset < total); if (!m_searchEdit->text().trimmed().isEmpty() && m_cfOffset < total && !m_cfOffset == 0 && m_cfOffset < 1000) QTimer::singleShot(150, this, [this, query]() { if (m_searchEdit->text().trimmed() == query) onLoadMore(); });
         m_statusLabel->setText(tr("Loaded %1 of %2 worlds").arg(m_entries.size()).arg(total));
     });
 }
