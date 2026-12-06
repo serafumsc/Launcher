@@ -87,7 +87,7 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
     leftLayout->addWidget(m_loadMoreBtn);
 
     m_descBrowser = new QTextBrowser(splitter);
-    m_descBrowser->setOpenExternalLinks(true);
+    m_descBrowser->setOpenExternalLinks(true); m_descBrowser->setMinimumWidth(250);
     splitter->setStretchFactor(0, 3);
     splitter->setStretchFactor(1, 2);
     mainLayout->addWidget(splitter, 1);
@@ -148,7 +148,7 @@ QString WorldSourcePage::id() const { return displayName().toLower(); }
 
 void WorldSourcePage::fetchIcon(int row, const QString& url) {
     if (url.isEmpty()) return;
-    QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "PineconeMC/1.0");
+    QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "PineconeMC/1.0"); req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     auto* reply = APPLICATION->network()->get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply, row]() {
         reply->deleteLater();
@@ -164,9 +164,9 @@ void WorldSourcePage::onNewSearch() {
     if (m_type == SourceType::CurseForge) searchCurseForge(q, 0);
     else if (m_type == SourceType::PlanetMinecraft) searchPlanetMinecraft(q);
     else if (m_type == SourceType::MinecraftMaps) searchMinecraftMaps(q);
-    else if (m_type == SourceType::Discord) loadCustomJson("https://github.io");
-    else if (m_type == SourceType::Speedrunning) loadCustomJson("https://github.io");
-    else if (m_type == SourceType::Draftout) loadCustomJson("https://github.io");
+    else if (m_type == SourceType::Discord) loadCustomJson("https://githubusercontent.com");
+    else if (m_type == SourceType::Speedrunning) loadCustomJson("https://githubusercontent.com");
+    else if (m_type == SourceType::Draftout) loadCustomJson("https://githubusercontent.com");
 }
 
 void WorldSourcePage::onLoadMore() {
@@ -175,7 +175,7 @@ void WorldSourcePage::onLoadMore() {
 
 void WorldSourcePage::loadCustomJson(const QString& url) {
     m_statusLabel->setText(tr("Loading catalog..."));
-    QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "PineconeMC/1.0");
+    QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "PineconeMC/1.0"); req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     auto* reply = APPLICATION->network()->get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         reply->deleteLater();
@@ -206,6 +206,7 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
 
 void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
     m_statusLabel->setText(tr("Searching CurseForge..."));
+    QUrl url("https://curseforge.com");
     QUrl url("https://curseforge.com");
     QUrlQuery q; q.addQueryItem("gameId", "432"); q.addQueryItem("classId", "17");
     if (!query.isEmpty()) q.addQueryItem("searchFilter", query);
@@ -360,7 +361,7 @@ void WorldSourcePage::installZipUrl(const QString& url, const QString& worldFold
 }
 
 WorldDownloadDialog::WorldDownloadDialog(BaseInstance* instance, QWidget* parent) : QDialog(parent), m_instance(instance) {
-    setWindowTitle(tr("Download Worlds")); resize(920, 620);
+    setWindowTitle(tr("Download Worlds")); resize(820, 540);
     auto* layout = new QVBoxLayout(this); layout->addWidget(new PageContainer(this, QString(), this), 1);
     auto* box = new QDialogButtonBox(QDialogButtonBox::Close, this); connect(box, &QDialogButtonBox::rejected, this, &QDialog::reject); layout->addWidget(box);
 }
