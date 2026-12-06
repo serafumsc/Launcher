@@ -150,10 +150,10 @@ void WorldSourcePage::fetchIcon(int row, const QString& url) {
     if (url.isEmpty()) return;
     QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "PineconeMC/1.0"); req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     auto* reply = APPLICATION->network()->get(req);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, row]() {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, row, url]() {
         reply->deleteLater();
         if (reply->error() == QNetworkReply::NoError && row < m_listWidget->count()) {
-            QPixmap px; if (px.loadFromData(reply->readAll())) m_listWidget->item(row)->setIcon(QIcon(px)); m_descBrowser->document()->addResource(QTextDocument::ImageResource, QUrl(url), px);
+            QPixmap px; if (px.loadFromData(reply->readAll())) m_listWidget->item(row)->setIcon(QIcon(px)); m_descBrowser->document()->addResource(QTextDocument::ImageResource, QUrl(url), px); if (row == m_listWidget->currentRow()) onSelectionChanged();
         }
     });
 }
