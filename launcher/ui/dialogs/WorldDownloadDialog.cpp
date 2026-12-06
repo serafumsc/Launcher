@@ -210,7 +210,7 @@ void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
     m_statusLabel->setText(tr("Searching CurseForge..."));
     QUrl url("https://api.curseforge.com/v1/mods/search");
     QUrlQuery q; q.addQueryItem("gameId", "432"); q.addQueryItem("classId", "17");
-    if (!query.isEmpty()) q.addQueryItem("searchFilter", QUrl.toPercentEncoding(query));
+    if (!query.isEmpty()) q.addQueryItem("searchFilter", QUrl::toPercentEncoding(query));
     q.addQueryItem("sortField", m_sortBox->currentData().toString()); q.addQueryItem("sortOrder", "desc");
     q.addQueryItem("pageSize", "50"); q.addQueryItem("index", QString::number(offset));
     url.setQuery(q);
