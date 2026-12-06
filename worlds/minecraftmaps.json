@@ -1,0 +1,84 @@
+{
+  "worlds": [
+    {
+      "title": "The Dropper",
+      "author": "Bigre",
+      "mc_version": "1.12 - 1.21",
+      "category": "Dropper",
+      "tags": [
+        "Dropper",
+        "Classic"
+      ],
+      "description": "The legendary original Dropper map from MinecraftMaps.com.",
+      "url": "",
+      "page_url": "https://minecraftmaps.com"
+    },
+    {
+      "title": "Diversity 3",
+      "author": "abrightmoore & qmagnet",
+      "mc_version": "1.14.4",
+      "category": "Complete the Monument",
+      "tags": [
+        "CTM",
+        "Adventure",
+        "Puzzle"
+      ],
+      "description": "Multi-genre Complete the Monument map featuring Parkour, Puzzle, Trivia, and Dropper.",
+      "url": "",
+      "page_url": "https://minecraftmaps.com"
+    },
+    {
+      "title": "Herobrine's Mansion",
+      "author": "Hypixel",
+      "mc_version": "1.8 - 1.20",
+      "category": "Adventure",
+      "tags": [
+        "Adventure",
+        "Bosses",
+        "Hypixel"
+      ],
+      "description": "Classic Hypixel adventure map with custom boss fights and redstone mechanics.",
+      "url": "",
+      "page_url": "https://minecraftmaps.com"
+    },
+    {
+      "title": "Parkour Spiral",
+      "author": "Hielke",
+      "mc_version": "1.16 - 1.21",
+      "category": "Parkour",
+      "tags": [
+        "Parkour",
+        "Spiral"
+      ],
+      "description": "Iconic vertical spiral parkour tower with multiple biomes and checkpoints.",
+      "url": "",
+      "page_url": "https://minecraftmaps.com"
+    },
+    {
+      "title": "Captive Minecraft I",
+      "author": "The Farlanders",
+      "mc_version": "1.8 - 1.20",
+      "category": "Survival",
+      "tags": [
+        "Survival",
+        "Challenge"
+      ],
+      "description": "Survive inside a tiny world border that expands with every advancement you unlock.",
+      "url": "",
+      "page_url": "https://minecraftmaps.com"
+    },
+    {
+      "title": "SkyBlock 2.1",
+      "author": "Noobcrew",
+      "mc_version": "1.8 - 1.21",
+      "category": "Survival",
+      "tags": [
+        "Survival",
+        "SkyBlock"
+      ],
+      "description": "The original floating island survival challenge from MinecraftMaps.com.",
+      "url": "",
+      "page_url": "https://minecraftmaps.com"
+    }
+  ]
+}

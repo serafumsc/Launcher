@@ -1,0 +1,86 @@
+{
+  "worlds": [
+    {
+      "title": "Drehmal: Apotheosis",
+      "author": "Keeko100",
+      "mc_version": "1.20.1",
+      "category": "Adventure",
+      "tags": [
+        "Adventure",
+        "RPG",
+        "Open World"
+      ],
+      "description": "Massive custom survival adventure map with custom lore, bosses, and structures.",
+      "url": "",
+      "page_url": "https://planetminecraft.com"
+    },
+    {
+      "title": "Greenfield",
+      "author": "THEJESTR",
+      "mc_version": "1.20+",
+      "category": "City",
+      "tags": [
+        "City",
+        "Modern",
+        "Build"
+      ],
+      "description": "One of the largest and most detailed modern cities ever built in Minecraft.",
+      "url": "",
+      "page_url": "https://planetminecraft.com"
+    },
+    {
+      "title": "Broville v11",
+      "author": "OldShoes",
+      "mc_version": "1.12+",
+      "category": "City",
+      "tags": [
+        "City",
+        "Exploration"
+      ],
+      "description": "Classic sprawling city map packed with secrets, interiors, and quests.",
+      "url": "",
+      "page_url": "https://planetminecraft.com"
+    },
+    {
+      "title": "Kingdom of Galekin",
+      "author": "Linard",
+      "mc_version": "1.20+",
+      "category": "Fantasy",
+      "tags": [
+        "Medieval",
+        "Kingdom",
+        "Fantasy"
+      ],
+      "description": "Detailed medieval fantasy kingdom with dozens of towns, castles, and harbors.",
+      "url": "",
+      "page_url": "https://planetminecraft.com"
+    },
+    {
+      "title": "Tarasq \u2014 The Moving City",
+      "author": "BlockWorks",
+      "mc_version": "1.19+",
+      "category": "Fantasy",
+      "tags": [
+        "Fantasy",
+        "Steampunk"
+      ],
+      "description": "A colossal steampunk city built upon the back of a giant mechanical turtle.",
+      "url": "",
+      "page_url": "https://planetminecraft.com"
+    },
+    {
+      "title": "Cyberpunk Project",
+      "author": "ElysiumFire",
+      "mc_version": "1.19+",
+      "category": "Sci-Fi",
+      "tags": [
+        "Sci-Fi",
+        "Cyberpunk",
+        "City"
+      ],
+      "description": "Neon-lit futuristic cyberpunk metropolis by ElysiumFire.",
+      "url": "",
+      "page_url": "https://planetminecraft.com"
+    }
+  ]
+}
