@@ -169,11 +169,6 @@ void WorldSourcePage::onNewSearch() {
     else if (m_type == SourceType::Discord) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/discord.json");
     else if (m_type == SourceType::Speedrunning) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/speedrun.json");
     else if (m_type == SourceType::Draftout) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/draftout.json");
-    else if (m_type == SourceType::PlanetMinecraft) loadCustomJson("https://githubusercontent.complanetminecraft.json");
-    else if (m_type == SourceType::MinecraftMaps) loadCustomJson("https://githubusercontent.comminecraftmaps.json");
-    else if (m_type == SourceType::Discord) loadCustomJson("https://githubusercontent.comdiscord.json");
-    else if (m_type == SourceType::Speedrunning) loadCustomJson("https://githubusercontent.comspeedrun.json");
-    else if (m_type == SourceType::Draftout) loadCustomJson("https://githubusercontent.comdraftout.json");
     else if (m_type == SourceType::PlanetMinecraft) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/planetminecraft.json");
     else if (m_type == SourceType::MinecraftMaps) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/minecraftmaps.json");
     else if (m_type == SourceType::Discord) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/discord.json");
@@ -221,7 +216,7 @@ void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
     QUrl url("https://api.curseforge.com/v1/mods/search");
     QUrlQuery q; q.addQueryItem("gameId", "432"); q.addQueryItem("classId", "17");
     if (!query.isEmpty()) q.addQueryItem("searchFilter", query);
-    q.addQueryItem("sortField", query.isEmpty() ? m_sortBox->currentData().toString() : QString("1")); q.addQueryItem("sortOrder", "desc");
+    q.addQueryItem("sortField", m_sortBox->currentData().toString()); q.addQueryItem("sortOrder", "desc");
     q.addQueryItem("pageSize", "50"); q.addQueryItem("index", QString::number(offset));
     url.setQuery(q);
     QNetworkRequest req(url);
