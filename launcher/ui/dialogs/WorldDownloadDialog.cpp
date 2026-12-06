@@ -162,11 +162,11 @@ void WorldSourcePage::onNewSearch() {
     m_listWidget->clear(); m_entries.clear(); m_versionBox->clear(); m_installBtn->setEnabled(false); m_cfOffset = 0;
     QString q = m_searchEdit->text().trimmed();
     if (m_type == SourceType::CurseForge) searchCurseForge(q, 0);
-    else if (m_type == SourceType::PlanetMinecraft) loadCustomJson("https://https://githubusercontent.com");
-    else if (m_type == SourceType::MinecraftMaps) loadCustomJson("https://https://githubusercontent.com");
-    else if (m_type == SourceType::Discord) loadCustomJson("https://https://githubusercontent.com");
-    else if (m_type == SourceType::Speedrunning) loadCustomJson("https://https://githubusercontent.com");
-    else if (m_type == SourceType::Draftout) loadCustomJson("https://https://githubusercontent.com");
+    else if (m_type == SourceType::PlanetMinecraft) loadCustomJson("https://https://raw.githubusercontent.com");
+    else if (m_type == SourceType::MinecraftMaps) loadCustomJson("https://https://raw.githubusercontent.com");
+    else if (m_type == SourceType::Discord) loadCustomJson("https://https://raw.githubusercontent.com");
+    else if (m_type == SourceType::Speedrunning) loadCustomJson("https://https://raw.githubusercontent.com");
+    else if (m_type == SourceType::Draftout) loadCustomJson("https://https://raw.githubusercontent.com");
 }
 
 void WorldSourcePage::onLoadMore() {
@@ -206,7 +206,7 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
 
 void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
     m_statusLabel->setText(tr("Searching CurseForge..."));
-    QUrl url("https://curseforge.com");
+    QUrl url("https://api.https://curseforge.com");
     QUrlQuery q; q.addQueryItem("gameId", "432"); q.addQueryItem("classId", "17");
     if (!query.isEmpty()) q.addQueryItem("searchFilter", query);
     q.addQueryItem("sortField", m_sortBox->currentData().toString()); q.addQueryItem("sortOrder", "desc");
