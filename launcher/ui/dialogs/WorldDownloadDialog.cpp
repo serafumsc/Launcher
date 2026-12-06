@@ -153,7 +153,7 @@ void WorldSourcePage::fetchIcon(int row, const QString& url) {
     connect(reply, &QNetworkReply::finished, this, [this, reply, row]() {
         reply->deleteLater();
         if (reply->error() == QNetworkReply::NoError && row < m_listWidget->count()) {
-            QPixmap px; if (px.loadFromData(reply->readAll())) m_listWidget->item(row)->setIcon(QIcon(px));
+            QPixmap px; if (px.loadFromData(reply->readAll())) m_listWidget->item(row)->setIcon(QIcon(px)); m_descBrowser->document()->addResource(QTextDocument::ImageResource, QUrl(url), px);
         }
     });
 }
