@@ -164,11 +164,11 @@ void WorldSourcePage::onNewSearch() {
     m_listWidget->clear(); m_entries.clear(); m_versionBox->clear(); m_installBtn->setEnabled(false); m_cfOffset = 0;
     QString q = m_searchEdit->text().trimmed();
     if (m_type == SourceType::CurseForge) searchCurseForge(q, 0);
-    else if (m_type == SourceType::PlanetMinecraft) loadCustomJson("https://https://raw.githubusercontent.com");
-    else if (m_type == SourceType::MinecraftMaps) loadCustomJson("https://https://raw.githubusercontent.com");
-    else if (m_type == SourceType::Discord) loadCustomJson("https://https://raw.githubusercontent.com");
-    else if (m_type == SourceType::Speedrunning) loadCustomJson("https://https://raw.githubusercontent.com");
-    else if (m_type == SourceType::Draftout) loadCustomJson("https://https://raw.githubusercontent.com");
+    else if (m_type == SourceType::PlanetMinecraft) loadCustomJson("https://raw.githubhttps://usercontent.complanetminecraft.json");
+    else if (m_type == SourceType::MinecraftMaps) loadCustomJson("https://raw.githubhttps://usercontent.comminecraftmaps.json");
+    else if (m_type == SourceType::Discord) loadCustomJson("https://raw.githubhttps://usercontent.comdiscord.json");
+    else if (m_type == SourceType::Speedrunning) loadCustomJson("https://raw.githubhttps://usercontent.comspeedrun.json");
+    else if (m_type == SourceType::Draftout) loadCustomJson("https://raw.githubhttps://usercontent.comdraftout.json");
 }
 
 void WorldSourcePage::onLoadMore() {
