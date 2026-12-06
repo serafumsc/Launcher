@@ -196,7 +196,7 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
             QString du = obj.value("url").toString();
             e.versions.append(WorldVersionItem{e.mcVersion.isEmpty() ? "Latest" : e.mcVersion, du});
             e.summary = (e.author.isEmpty() ? "" : "By " + e.author + " • ") + e.description;
-            QString haystack = (e.title + ' ' + e.author + ' ' + e.verifiedBy + ' ' + e.mcVersion + ' ' + e.tags.join(' ') + ' ' + e.description).toLower(); if (!filter.isEmpty() && !haystack.contains(filter)) continue;
+            QString haystack = (e.title + ' ' + e.author + ' ' + e.verifiedBy + ' ' + e.mcVersion + ' ' + e.tags.join(' ') + ' ' + e.description).toLower(); if (!filter.isEmpty()) { bool ok = true; for (const auto& w : filter.split(QLatin1Char(' '), Qt::SkipEmptyParts)) { if (!haystack.contains(w)) { ok = false; break; } } if (!ok) continue; }
             if (!cat.isEmpty() && !e.category.toLower().contains(cat)) continue;
             int row = m_entries.size(); m_entries.append(e);
             auto* it = new QListWidgetItem(icon(), e.title, m_listWidget);
@@ -210,7 +210,7 @@ void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
     m_statusLabel->setText(tr("Searching CurseForge..."));
     QUrl url("https://api.curseforge.com/v1/mods/search");
     QUrlQuery q; q.addQueryItem("gameId", "432"); q.addQueryItem("classId", "17");
-    if (!query.isEmpty()) q.addQueryItem("searchFilter", QUrl::toPercentEncoding(query));
+    if (!query.isEmpty()) q.addQueryItem("searchFilter", query);
     q.addQueryItem("sortField", m_sortBox->currentData().toString()); q.addQueryItem("sortOrder", "desc");
     q.addQueryItem("pageSize", "50"); q.addQueryItem("index", QString::number(offset));
     url.setQuery(q);
@@ -242,7 +242,7 @@ void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
         }
         m_cfOffset = offset + data.size();
         int total = doc.value("pagination").toObject().value("totalCount").toInt();
-        m_loadMoreBtn->setVisible(m_cfOffset < total); if (!m_searchEdit->text().trimmed().isEmpty() && m_cfOffset < total && m_cfOffset == 0 && m_cfOffset < 1000) QTimer::singleShot(150, this, [this, query]() { if (m_searchEdit->text().trimmed() == query) onLoadMore(); });
+        m_loadMoreBtn->setVisible(m_cfOffset < total); if (!m_searchEdit->text().trimmed().isEmpty() && m_cfOffset < total && m_cfOffset < 500) QTimer::singleShot(150, this, [this, query]() { if (m_searchEdit->text().trimmed() == query) onLoadMore(); });
         m_statusLabel->setText(tr("Loaded %1 of %2 worlds").arg(m_entries.size()).arg(total));
     });
 }
