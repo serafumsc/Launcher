@@ -94,7 +94,7 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
     splitter->setStretchFactor(1, 2);
     splitter->setCollapsible(0, false);
     splitter->setCollapsible(1, false);
-    splitter->setSizes({460, 320});
+    splitter->setSizes({560, 380});
     mainLayout->addWidget(splitter, 1);
 
     auto* bottomBar = new QHBoxLayout();
@@ -407,7 +407,12 @@ void WorldSourcePage::onInstallClicked() {
             }
         }
         m_statusLabel->setText(tr("Opening map page in browser..."));
-        QDesktopServices::openUrl(QUrl(e.pageUrl));
+        QString openTarget = e.pageUrl;
+        if (openTarget.contains("https://planetminecraft.com") && !openTarget.contains("/download/")) {
+            if (!openTarget.endsWith('/')) openTarget += '/';
+            openTarget += "download/worldmap/";
+        }
+        QDesktopServices::openUrl(QUrl(openTarget));
     });
 }
 
