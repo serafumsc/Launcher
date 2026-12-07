@@ -221,7 +221,7 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
             auto* it = new QListWidgetItem(icon(), e.title, m_listWidget);
             it->setData(Qt::UserRole, e.summary); fetchIcon(row, e.iconUrl);
         }
-        m_statusLabel->setText(tr("Found %1 worlds").arg(m_entries.size())); if (m_listWidget->count() > 0) m_listWidget->setCurrentRow(0);
+        m_statusLabel->setText(tr("Found %1 worlds").arg(m_entries.size())); if (m_listWidget->count() > 0) m_listWidget->setCurrentRow(0); onSelectionChanged();
     });
 }
 
@@ -262,7 +262,7 @@ void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
         m_cfOffset = offset + data.size();
         int total = doc.value("pagination").toObject().value("totalCount").toInt();
         m_loadMoreBtn->setVisible(m_cfOffset < total); 
-        m_statusLabel->setText(tr("Loaded %1 of %2 worlds").arg(m_entries.size()).arg(total)); if (m_listWidget->count() > 0 && m_listWidget->currentRow() < 0) m_listWidget->setCurrentRow(0);
+        m_statusLabel->setText(tr("Loaded %1 of %2 worlds").arg(m_entries.size()).arg(total)); if (m_listWidget->count() > 0 && m_listWidget->currentRow() < 0) m_listWidget->setCurrentRow(0); onSelectionChanged();
     });
 }
 
@@ -353,8 +353,40 @@ void WorldSourcePage::onInstallClicked() {
     if (row < 0 || row >= m_entries.size()) return;
     auto e = m_entries[row];
     QString directUrl = m_versionBox->currentData().toString();
-    if (!e.pageUrl.isEmpty() && directUrl.isEmpty()) { QDesktopServices::openUrl(QUrl(e.pageUrl)); return; }
-    if (!directUrl.isEmpty()) installZipUrl(directUrl, e.title);
+    if (!directUrl.isEmpty()) { installZipUrl(directUrl, e.title); return; }
+    if (e.pageUrl.isEmpty()) return;
+    m_statusLabel->setText(tr("Resolving direct download link..."));
+    m_installBtn->setEnabled(false);
+    QString probeUrl = e.pageUrl;
+    if (probeUrl.contains("https://planetminecraft.com")) {
+        if (!probeUrl.endsWith('/')) probeUrl += '/';
+        probeUrl += "download/worldmap/";
+    }
+    QNetworkRequest req{QUrl(probeUrl)};
+    req.setRawHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    auto *reply = APPLICATION->network()->get(req);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, e]() {
+        reply->deleteLater();
+        m_installBtn->setEnabled(true);
+        QString ct = reply->header(QNetworkRequest::ContentTypeHeader).toString().toLower();
+        QUrl finalUrl = reply->url();
+        if (reply->error() == QNetworkReply::NoError && (ct.contains("zip") || ct.contains("octet-stream") || finalUrl.toString().endsWith(".zip", Qt::CaseInsensitive))) {
+            installZipUrl(finalUrl.toString(), e.title);
+            return;
+        }
+        if (reply->error() == QNetworkReply::NoError) {
+            QString content = QString::fromUtf8(reply->readAll());
+            QRegularExpression rx(QStringLiteral("href=[\"'](https?://[^\"']+(?:\.zip|/download|download/worldmap|mediafire\.com/file|drive\.google\.com|dropbox\.com)[^\"']*)[\"']"), QRegularExpression::CaseInsensitiveOption);
+            auto m = rx.match(content);
+            if (m.hasMatch()) {
+                installZipUrl(m.captured(1), e.title);
+                return;
+            }
+        }
+        m_statusLabel->setText(tr("Opening map page in browser..."));
+        QDesktopServices::openUrl(QUrl(e.pageUrl));
+    });
 }
 
 void WorldSourcePage::installZipUrl(const QString& url, const QString& worldFolderName) {
