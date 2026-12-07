@@ -150,7 +150,7 @@ QString WorldSourcePage::id() const { return displayName().toLower(); }
 
 void WorldSourcePage::fetchIcon(int row, const QString& url) {
     if (url.isEmpty()) return;
-    QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "Mozilla/5.0"); req.setRawHeader("Referer", url.toUtf8()); req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "Mozilla/5.0"); req.setRawHeader("Referer", req.url().toEncoded()); req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     auto* reply = APPLICATION->network()->get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply, row, url]() {
         reply->deleteLater();
@@ -182,7 +182,7 @@ void WorldSourcePage::onLoadMore() {
 
 void WorldSourcePage::loadCustomJson(const QString& url) {
     m_statusLabel->setText(tr("Loading catalog..."));
-    QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "Mozilla/5.0"); req.setRawHeader("Referer", url.toUtf8()); req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "Mozilla/5.0"); req.setRawHeader("Referer", req.url().toEncoded()); req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     auto* reply = APPLICATION->network()->get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         reply->deleteLater();
@@ -255,7 +255,7 @@ void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
 void WorldSourcePage::searchPlanetMinecraft(const QString& query) {
     m_statusLabel->setText(tr("Loading PlanetMinecraft feed..."));
     QNetworkRequest req{QUrl("https://planetminecraft.com")};
-    req.setRawHeader("User-Agent", "Mozilla/5.0"); req.setRawHeader("Referer", url.toUtf8());
+    req.setRawHeader("User-Agent", "Mozilla/5.0"); req.setRawHeader("Referer", req.url().toEncoded());
     auto* reply = APPLICATION->network()->get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply, query]() {
         reply->deleteLater();
