@@ -371,10 +371,19 @@ void WorldSourcePage::onInstallClicked() {
     }
 
     QNetworkRequest req{QUrl(probeUrl)};
-    req.setRawHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
-    req.setRawHeader("Referer", e.pageUrl.toUtf8());
+    req.setRawHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
+    req.setRawHeader("Accept", "application/json, text/html, application/zip, */*");
+    if (isMM) {
+        req.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+        req.setRawHeader("Origin", "https://minecraftmaps.com");
+        req.setRawHeader("Referer", e.pageUrl.toUtf8());
+    } else if (probeUrl.contains("planetminecraft.com")) {
+        QString ref = e.pageUrl;
+        if (!ref.endsWith('/')) ref += '/';
+        req.setRawHeader("Referer", (ref + "download/worldmap/").toUtf8());
+    }
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
-    auto *reply = APPLICATION->network()->get(req);
+    auto *reply = isMM ? APPLICATION->network()->post(req, QByteArray("{}")) : APPLICATION->network()->get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply, e, isMM]() {
         reply->deleteLater();
         m_installBtn->setEnabled(true);
@@ -390,8 +399,9 @@ void WorldSourcePage::onInstallClicked() {
             QJsonDocument doc = QJsonDocument::fromJson(raw);
             if (doc.isObject()) {
                 QJsonObject obj = doc.object();
-                QString dl = obj.value("url").toString(obj.value("downloadUrl").toString(obj.value("download_url").toString(obj.value("link").toString())));
+                QString dl = obj.value("downloadUrl").toString(obj.value("url").toString(obj.value("download_url").toString(obj.value("link").toString())));
                 if (!dl.isEmpty()) {
+                    if (dl.startsWith('/')) dl = "https://minecraftmaps.com" + dl;
                     installZipUrl(dl, e.title);
                     return;
                 }
@@ -399,10 +409,12 @@ void WorldSourcePage::onInstallClicked() {
         }
         if (reply->error() == QNetworkReply::NoError) {
             QString content = QString::fromUtf8(raw);
-            QRegularExpression rx(QStringLiteral("(?:href=|"url":\s*)[\"'](https?://[^\"']+(?:\.zip|/download/worldmap/file|/download|mediafire\.com/file|drive\.google\.com|dropbox\.com)[^\"']*)[\"']"), QRegularExpression::CaseInsensitiveOption);
+            QRegularExpression rx(QStringLiteral("(?:href=|"downloadUrl":\s*|"url":\s*)[\"']((?:https?://|/)[^\"']+(?:\.zip|/api/download/|/download/worldmap/file|/download|mediafire\.com/file|drive\.google\.com|dropbox\.com)[^\"']*)[\"']"), QRegularExpression::CaseInsensitiveOption);
             auto m = rx.match(content);
             if (m.hasMatch()) {
-                installZipUrl(m.captured(1), e.title);
+                QString found = m.captured(1);
+                if (found.startsWith('/')) found = QUrl(e.pageUrl).resolved(QUrl(found)).toString();
+                installZipUrl(found, e.title);
                 return;
             }
         }
