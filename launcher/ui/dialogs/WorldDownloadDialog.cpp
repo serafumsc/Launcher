@@ -92,6 +92,9 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
     m_descBrowser->setOpenExternalLinks(true); m_descBrowser->setMinimumWidth(250);
     splitter->setStretchFactor(0, 3);
     splitter->setStretchFactor(1, 2);
+    splitter->setCollapsible(0, false);
+    splitter->setCollapsible(1, false);
+    splitter->setSizes({460, 320});
     mainLayout->addWidget(splitter, 1);
 
     auto* bottomBar = new QHBoxLayout();
@@ -113,6 +116,17 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
 
     connect(searchBtn, &QPushButton::clicked, this, &WorldSourcePage::onNewSearch);
     connect(m_searchEdit, &QLineEdit::returnPressed, this, &WorldSourcePage::onNewSearch);
+    auto *searchDebounce = new QTimer(this);
+    searchDebounce->setSingleShot(true);
+    searchDebounce->setInterval(300);
+    connect(searchDebounce, &QTimer::timeout, this, &WorldSourcePage::onNewSearch);
+    connect(m_searchEdit, &QLineEdit::textChanged, this, [this, searchDebounce](const QString &txt) {
+        if (m_type != SourceType::CurseForge) { onNewSearch(); return; }
+        if (txt.trimmed().length() == 1) return;
+        searchDebounce->start();
+    });
+    connect(m_categoryBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &WorldSourcePage::onNewSearch);
+    connect(m_sortBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &WorldSourcePage::onNewSearch);
     connect(m_categoryBox, &QComboBox::currentIndexChanged, this, &WorldSourcePage::onNewSearch);
     connect(m_sortBox, &QComboBox::currentIndexChanged, this, &WorldSourcePage::onNewSearch);
     connect(m_loadMoreBtn, &QPushButton::clicked, this, &WorldSourcePage::onLoadMore);
