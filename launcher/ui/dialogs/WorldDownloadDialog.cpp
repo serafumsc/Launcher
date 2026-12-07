@@ -150,7 +150,7 @@ QString WorldSourcePage::id() const { return displayName().toLower(); }
 
 void WorldSourcePage::fetchIcon(int row, const QString& url) {
     if (url.isEmpty()) return;
-    QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "PineconeMC/1.0"); req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "Mozilla/5.0"); req.setRawHeader("Referer", url.toUtf8()); req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     auto* reply = APPLICATION->network()->get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply, row, url]() {
         reply->deleteLater();
@@ -182,7 +182,7 @@ void WorldSourcePage::onLoadMore() {
 
 void WorldSourcePage::loadCustomJson(const QString& url) {
     m_statusLabel->setText(tr("Loading catalog..."));
-    QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "PineconeMC/1.0"); req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "Mozilla/5.0"); req.setRawHeader("Referer", url.toUtf8()); req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     auto* reply = APPLICATION->network()->get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         reply->deleteLater();
@@ -207,7 +207,7 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
             auto* it = new QListWidgetItem(icon(), e.title, m_listWidget);
             it->setData(Qt::UserRole, e.summary); fetchIcon(row, e.iconUrl);
         }
-        m_statusLabel->setText(tr("Found %1 worlds").arg(m_entries.size()));
+        m_statusLabel->setText(tr("Found %1 worlds").arg(m_entries.size())); if (m_listWidget->count() > 0) m_listWidget->setCurrentRow(0);
     });
 }
 
@@ -248,14 +248,14 @@ void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
         m_cfOffset = offset + data.size();
         int total = doc.value("pagination").toObject().value("totalCount").toInt();
         m_loadMoreBtn->setVisible(m_cfOffset < total); 
-        m_statusLabel->setText(tr("Loaded %1 of %2 worlds").arg(m_entries.size()).arg(total));
+        m_statusLabel->setText(tr("Loaded %1 of %2 worlds").arg(m_entries.size()).arg(total)); if (m_listWidget->count() > 0 && m_listWidget->currentRow() < 0) m_listWidget->setCurrentRow(0);
     });
 }
 
 void WorldSourcePage::searchPlanetMinecraft(const QString& query) {
     m_statusLabel->setText(tr("Loading PlanetMinecraft feed..."));
     QNetworkRequest req{QUrl("https://planetminecraft.com")};
-    req.setRawHeader("User-Agent", "PineconeMC/1.0");
+    req.setRawHeader("User-Agent", "Mozilla/5.0"); req.setRawHeader("Referer", url.toUtf8());
     auto* reply = APPLICATION->network()->get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply, query]() {
         reply->deleteLater();
