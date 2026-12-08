@@ -409,7 +409,7 @@ void WorldSourcePage::onInstallClicked() {
         }
         if (reply->error() == QNetworkReply::NoError) {
             QString content = QString::fromUtf8(raw);
-            QRegularExpression rx(QStringLiteral("(?:href=|"downloadUrl":\s*|"url":\s*)[\"']((?:https?://|/)[^\"']+(?:\.zip|/api/download/|/download/worldmap/file|/download|mediafire\.com/file|drive\.google\.com|dropbox\.com)[^\"']*)[\"']"), QRegularExpression::CaseInsensitiveOption);
+            QRegularExpression rx(QStringLiteral(R"((?:href=|"downloadUrl":\s*|"url":\s*)['"]((?:https?://|/)[^'"]+(?:\.zip|/api/download/|/download/worldmap/file|/download|mediafire\.com/file|drive\.google\.com|dropbox\.com)[^'"]*)['"])"), QRegularExpression::CaseInsensitiveOption);
             auto m = rx.match(content);
             if (m.hasMatch()) {
                 QString found = m.captured(1);
