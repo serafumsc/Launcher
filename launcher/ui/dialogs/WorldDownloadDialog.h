@@ -50,6 +50,7 @@ private:
     void searchPlanetMinecraft(const QString& query);
     void searchMinecraftMaps(const QString& query);
     void fetchIcon(int row, const QString& url);
+    void installLocalZip(const QString& zipPath, const QString& worldFolderName);
     void installZipUrl(const QString& url, const QString& worldFolderName);
     SourceType m_type;
     BaseInstance* m_instance;

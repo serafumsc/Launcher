@@ -1,3 +1,7 @@
+#include <QProcess>
+#include <QFileSystemWatcher>
+#include <QStandardPaths>
+#include <QDateTime>
 #include "WorldDownloadDialog.h"
 #include "ui/widgets/PageContainer.h"
 #include "Application.h"
@@ -418,14 +422,113 @@ void WorldSourcePage::onInstallClicked() {
                 return;
             }
         }
-        m_statusLabel->setText(tr("Opening map page in browser..."));
-        QString openTarget = e.pageUrl;
-        if (openTarget.contains("https://planetminecraft.com") && !openTarget.contains("/download/")) {
-            if (!openTarget.endsWith('/')) openTarget += '/';
-            openTarget += "download/worldmap/";
+        m_statusLabel->setText(tr("Trying direct curl download..."));
+        QString tmpZip = FS::PathCombine(QDir::tempPath(), QString("pmc_world_%1.zip").arg(QDateTime::currentMSecsSinceEpoch()));
+        auto *proc = new QProcess(this);
+        QString curlTarget = probeUrl;
+        QStringList args = {"-sSL", "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "-e", e.pageUrl, "-o", tmpZip};
+        if (isMM) {
+            args << "-X" << "POST" << "-H" << "Content-Type: application/json" << "-H" << "Origin: https://minecraftmaps.com" << "-d" << "{}";
         }
-        QDesktopServices::openUrl(QUrl(openTarget));
+        args << curlTarget;
+        connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, proc, tmpZip, e, isMM](int, QProcess::ExitStatus) {
+            proc->deleteLater();
+            QFile f(tmpZip);
+            if (f.open(QIODevice::ReadOnly)) {
+                QByteArray head = f.read(512);
+                f.close();
+                if (head.startsWith("PK\x03\x04")) {
+                    installLocalZip(tmpZip, e.title);
+                    QFile::remove(tmpZip);
+                    return;
+                }
+                if (isMM && head.trimmed().startsWith('{')) {
+                    QFile f2(tmpZip); f2.open(QIODevice::ReadOnly);
+                    QJsonObject obj = QJsonDocument::fromJson(f2.readAll()).object();
+                    f2.close();
+                    QString dl = obj.value("downloadUrl").toString(obj.value("url").toString());
+                    if (!dl.isEmpty()) {
+                        if (dl.startsWith('/')) dl = "https://minecraftmaps.com" + dl;
+                        auto *proc2 = new QProcess(this);
+                        connect(proc2, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, proc2, tmpZip, e](int, QProcess::ExitStatus) {
+                            proc2->deleteLater();
+                            QFile f3(tmpZip);
+                            if (f3.open(QIODevice::ReadOnly) && f3.read(4).startsWith("PK\x03\x04")) {
+                                f3.close();
+                                installLocalZip(tmpZip, e.title);
+                                QFile::remove(tmpZip);
+                                return;
+                            }
+                            f3.close(); QFile::remove(tmpZip);
+                            QDesktopServices::openUrl(QUrl(e.pageUrl));
+                        });
+                        proc2->start("curl", {"-sSL", "-A", "Mozilla/5.0", "-e", e.pageUrl, "-o", tmpZip, dl});
+                        return;
+                    }
+                }
+            }
+            QFile::remove(tmpZip);
+
+            // Auto-watch Downloads folder for 3 minutes when browser opens
+            QString dlDir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+            if (!dlDir.isEmpty()) {
+                qint64 startMs = QDateTime::currentMSecsSinceEpoch();
+                auto *watcher = new QFileSystemWatcher({dlDir}, this);
+                auto *timer = new QTimer(this);
+                timer->setInterval(1500);
+                connect(timer, &QTimer::timeout, this, [this, watcher, timer, dlDir, startMs, e]() {
+                    if (QDateTime::currentMSecsSinceEpoch() - startMs > 180000) {
+                        timer->stop(); timer->deleteLater(); watcher->deleteLater();
+                        return;
+                    }
+                    QDir d(dlDir);
+                    for (const QFileInfo &fi : d.entryInfoList({"*.zip"}, QDir::Files, QDir::Time)) {
+                        if (fi.lastModified().toMSecsSinceEpoch() >= startMs - 2000 && fi.size() > 1024) {
+                            QFile testF(fi.absoluteFilePath());
+                            if (testF.open(QIODevice::ReadOnly) && testF.read(4).startsWith("PK\x03\x04")) {
+                                testF.close();
+                                timer->stop(); timer->deleteLater(); watcher->deleteLater();
+                                installLocalZip(fi.absoluteFilePath(), e.title);
+                                return;
+                            }
+                        }
+                    }
+                });
+                timer->start();
+            }
+
+            m_statusLabel->setText(tr("Browser opened — download the zip and launcher will auto-install it!"));
+            QString openTarget = e.pageUrl;
+            if (openTarget.contains("https://planetminecraft.com") && !openTarget.contains("/download/")) {
+                if (!openTarget.endsWith('/')) openTarget += '/';
+                openTarget += "download/worldmap/";
+            }
+            QDesktopServices::openUrl(QUrl(openTarget));
+        });
+        proc->start("curl", args);
     });
+}
+
+void WorldSourcePage::installLocalZip(const QString& zipPath, const QString& worldFolderName) {
+    QTemporaryDir tmpDir;
+    if (!tmpDir.isValid()) return;
+    if (!MMCZip::extractDir(zipPath, tmpDir.path())) {
+        m_statusLabel->setText(tr("Failed to extract world archive"));
+        return;
+    }
+    QString srcDir = tmpDir.path();
+    if (!QFileInfo::exists(FS::PathCombine(srcDir, "level.dat"))) {
+        QDirIterator it(srcDir, {"level.dat"}, QDir::Files, QDirIterator::Subdirectories);
+        if (it.hasNext()) { it.next(); srcDir = QFileInfo(it.filePath()).absolutePath(); }
+        else { m_statusLabel->setText(tr("No level.dat found in zip")); return; }
+    }
+    QString savesDir = FS::PathCombine(m_instance->gameRoot(), "saves"); FS::ensureFolderPathExists(savesDir);
+    QString name = FS::RemoveInvalidFilenameChars(worldFolderName, '_'); if (name.isEmpty()) name = "World";
+    QString dstDir = FS::PathCombine(savesDir, name); int i = 1; while (QDir(dstDir).exists()) dstDir = FS::PathCombine(savesDir, QString("%1_%2").arg(name).arg(i++));
+    if (FS::copy(srcDir, dstDir)()) {
+        m_statusLabel->setText(tr("Installed!"));
+        QMessageBox::information(this, tr("World Installed"), tr("World '%1' installed!").arg(worldFolderName));
+    }
 }
 
 void WorldSourcePage::installZipUrl(const QString& url, const QString& worldFolderName) {
@@ -452,7 +555,7 @@ void WorldSourcePage::installZipUrl(const QString& url, const QString& worldFold
 }
 
 WorldDownloadDialog::WorldDownloadDialog(BaseInstance* instance, QWidget* parent) : QDialog(parent), m_instance(instance) {
-    setWindowTitle(tr("Download Worlds")); resize(820, 540);
+    setWindowTitle(tr("Download Worlds")); resize(980, 640);
     auto* layout = new QVBoxLayout(this); layout->addWidget(new PageContainer(this, QString(), this), 1);
     auto* box = new QDialogButtonBox(QDialogButtonBox::Close, this); connect(box, &QDialogButtonBox::rejected, this, &QDialog::reject); layout->addWidget(box);
 }
