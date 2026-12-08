@@ -462,7 +462,7 @@ void WorldSourcePage::onInstallClicked() {
                             f3.close(); QFile::remove(tmpZip);
                             QDesktopServices::openUrl(QUrl(e.pageUrl));
                         });
-                        proc2->start("curl", {"-sSL", "-A", "Mozilla/5.0", "-e", e.pageUrl, "-o", tmpZip, dl});
+                        proc2->start("curl", QStringList{"-sSL", "-A", "Mozilla/5.0", "-e", e.pageUrl, "-o", tmpZip, dl});
                         return;
                     }
                 }
