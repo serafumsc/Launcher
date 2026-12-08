@@ -443,9 +443,9 @@ void WorldSourcePage::onInstallClicked() {
                     return;
                 }
                 if (isMM && head.trimmed().startsWith('{')) {
-                    QFile f2(tmpZip); f2.open(QIODevice::ReadOnly);
+                    QFile f2(tmpZip); if (f2.open(QIODevice::ReadOnly)) {
                     QJsonObject obj = QJsonDocument::fromJson(f2.readAll()).object();
-                    f2.close();
+                    f2.close(); }
                     QString dl = obj.value("downloadUrl").toString(obj.value("url").toString());
                     if (!dl.isEmpty()) {
                         if (dl.startsWith('/')) dl = "https://minecraftmaps.com" + dl;
