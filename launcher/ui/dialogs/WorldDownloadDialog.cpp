@@ -313,6 +313,7 @@ void WorldSourcePage::loadCustomJson(const QString& url, const QString& query) {
 
 void WorldSourcePage::onSelectionChanged() {
     if (m_descBrowser) m_descBrowser->setVisible(true);
+    if (m_descBrowser) m_descBrowser->setVisible(true);
     int row = m_listWidget->currentRow();
     m_versionBox->clear();
     if (row < 0 || row >= m_entries.size()) { m_installBtn->setEnabled(false); return; }
