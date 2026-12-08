@@ -388,7 +388,7 @@ void WorldSourcePage::onInstallClicked() {
     }
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     auto *reply = isMM ? APPLICATION->network()->post(req, QByteArray("{}")) : APPLICATION->network()->get(req);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, e, isMM]() {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, e, isMM, probeUrl]() {
         reply->deleteLater();
         m_installBtn->setEnabled(true);
         QString ct = reply->header(QNetworkRequest::ContentTypeHeader).toString().toLower();
@@ -445,8 +445,8 @@ void WorldSourcePage::onInstallClicked() {
                 if (isMM && head.trimmed().startsWith('{')) {
                     QFile f2(tmpZip); if (f2.open(QIODevice::ReadOnly)) {
                     QJsonObject obj = QJsonDocument::fromJson(f2.readAll()).object();
-                    f2.close(); }
-                    QString dl = obj.value("downloadUrl").toString(obj.value("url").toString());
+                    f2.close();
+                    QString dl = obj.value("downloadUrl").toString(obj.value("url").toString()); }
                     if (!dl.isEmpty()) {
                         if (dl.startsWith('/')) dl = "https://minecraftmaps.com" + dl;
                         auto *proc2 = new QProcess(this);
