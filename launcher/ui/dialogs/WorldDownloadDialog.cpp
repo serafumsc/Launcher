@@ -360,7 +360,7 @@ void WorldSourcePage::onInstallClicked() {
 
     QString probeUrl = e.pageUrl;
     bool isMM = false;
-    QRegularExpression mmRx(QStringLiteral("minecraftmaps\.com/(?:[^/]+/)?(\d+)-"), QRegularExpression::CaseInsensitiveOption);
+    QRegularExpression mmRx(QStringLiteral(R"(minecraftmaps\.com/(?:[^/]+/)?(\d+)-)"), QRegularExpression::CaseInsensitiveOption);
     auto mmMatch = mmRx.match(probeUrl);
     if (mmMatch.hasMatch()) {
         probeUrl = QString("https://minecraftmaps.com").arg(mmMatch.captured(1));
