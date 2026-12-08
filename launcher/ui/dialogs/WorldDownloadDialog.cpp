@@ -198,133 +198,121 @@ void WorldSourcePage::onLoadMore() {
     if (m_type == SourceType::CurseForge) searchCurseForge(m_searchEdit->text().trimmed(), m_cfOffset);
 }
 
-void WorldSourcePage::loadCustomJson(const QString& url) {
-    m_statusLabel->setText(tr("Loading catalog..."));
-    QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "Mozilla/5.0"); req.setRawHeader("Referer", req.url().toEncoded()); req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
-    auto* reply = APPLICATION->network()->get(req);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
-        reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) { m_statusLabel->setText(reply->errorString()); return; }
-        auto arr = QJsonDocument::fromJson(reply->readAll()).object().value("worlds").toArray();
-        QString filter = m_searchEdit->text().trimmed().toLower();
-        QString cat = m_categoryBox->currentData().toString().toLower();
-        for (const auto& val : arr) {
-            auto obj = val.toObject();
-            WorldEntry e; e.title = obj.value("title").toString(); e.author = obj.value("author").toString();
-            e.verifiedBy = obj.value("verified_by").toString(); e.mcVersion = obj.value("mc_version").toString();
-            e.category = obj.value("category").toString(); e.description = obj.value("description").toString();
-            e.pageUrl = obj.value("page_url").toString(); e.videoUrl = obj.value("video_url").toString();
-            e.iconUrl = obj.value("image_url").toString();
-            for (const auto& t : obj.value("tags").toArray()) e.tags.append(t.toString());
-            QString du = obj.value("url").toString();
-            e.versions.append(WorldVersionItem{e.mcVersion.isEmpty() ? "Latest" : e.mcVersion, du});
-            e.summary = (e.author.isEmpty() ? "" : "By " + e.author + " • ") + e.description;
-            QString haystack = (e.title + ' ' + e.author + ' ' + e.verifiedBy + ' ' + e.mcVersion + ' ' + e.tags.join(' ') + ' ' + e.description).toLower(); if (!filter.isEmpty()) { bool ok = true; for (const auto& w : filter.split(QLatin1Char(' '), Qt::SkipEmptyParts)) { if (!haystack.contains(w)) { ok = false; break; } } if (!ok) continue; }
-            if (!cat.isEmpty() && !e.category.toLower().contains(cat)) continue;
-            int row = m_entries.size(); m_entries.append(e);
-            auto* it = new QListWidgetItem(icon(), e.title, m_listWidget);
-            it->setData(Qt::UserRole, e.summary); fetchIcon(row, e.iconUrl);
-        }
-        m_statusLabel->setText(tr("Found %1 worlds").arg(m_entries.size())); if (m_listWidget->count() > 0) m_listWidget->setCurrentRow(0); onSelectionChanged();
-    });
-}
+void WorldSourcePage::loadCustomJson(const QString& url, const QString& query) {
+    auto applyFilter = [this, query](const QByteArray& raw) {
+        QJsonDocument doc = QJsonDocument::fromJson(raw);
+        QJsonArray arr = doc.isObject() ? doc.object().value("worlds").toArray() : doc.array();
 
-void WorldSourcePage::searchCurseForge(const QString& query, int offset) {
-    m_statusLabel->setText(tr("Searching CurseForge..."));
-    QUrl url("https://api.curseforge.com/v1/mods/search");
-    QUrlQuery q; q.addQueryItem("gameId", "432"); q.addQueryItem("classId", "17");
-    if (!query.isEmpty()) q.addQueryItem("searchFilter", query);
-    q.addQueryItem("sortField", m_sortBox->currentData().toString()); q.addQueryItem("sortOrder", "desc");
-    q.addQueryItem("pageSize", "50"); q.addQueryItem("index", QString::number(offset));
-    url.setQuery(q);
-    QNetworkRequest req(url);
-    req.setRawHeader("x-api-key", APPLICATION->getFlameAPIKey().toUtf8());
-    req.setRawHeader("Accept", "application/json");
-    auto* reply = APPLICATION->network()->get(req);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, offset, query]() { if (m_searchEdit->text().trimmed() != query) { reply->deleteLater(); return; }
-        reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) { m_statusLabel->setText(reply->errorString()); return; }
-        auto doc = QJsonDocument::fromJson(reply->readAll()).object();
-        auto data = doc.value("data").toArray();
-        for (const auto& item : data) {
-            auto obj = item.toObject();
-            WorldEntry e; e.title = obj.value("name").toString(); e.summary = obj.value("summary").toString();
-            e.description = e.summary; e.iconUrl = obj.value("logo").toObject().value("thumbnailUrl").toString();
-            e.pageUrl = obj.value("links").toObject().value("websiteUrl").toString();
-            auto authors = obj.value("authors").toArray();
-            if (!authors.isEmpty()) e.author = authors.first().toObject().value("name").toString();
-            for (const auto& f : obj.value("latestFiles").toArray()) {
-                auto fo = f.toObject(); QString du = fo.value("downloadUrl").toString();
-                if (!du.isEmpty()) e.versions.append(WorldVersionItem{fo.value("displayName").toString(), du});
+        QString selCat = m_categoryBox->currentData().toString();
+        QStringList catList;
+        QSet<QString> seenCats;
+
+        m_entries.clear();
+        m_listWidget->clear();
+
+        QStringList terms = query.trimmed().toLower().split(' ', Qt::SkipEmptyParts);
+        for (const auto& v : arr) {
+            QJsonObject o = v.toObject();
+            QString cat = o.value("category").toString().trimmed();
+            if (!cat.isEmpty() && !seenCats.contains(cat)) {
+                seenCats.insert(cat);
+                catList.append(cat);
             }
-            if (!e.versions.isEmpty()) {
-                int row = m_entries.size(); m_entries.append(e);
-                auto* it = new QListWidgetItem(icon(), e.title, m_listWidget);
-                it->setData(Qt::UserRole, e.summary); fetchIcon(row, e.iconUrl);
+            if (!selCat.isEmpty() && cat.compare(selCat, Qt::CaseInsensitive) != 0) continue;
+
+            WorldEntry e;
+            e.title = o.value("title").toString();
+            e.author = o.value("author").toString();
+            e.verifiedBy = o.value("verified_by").toString();
+            e.mcVersion = o.value("mc_version").toString();
+            e.category = cat;
+            e.summary = o.value("description").toString();
+            e.description = o.value("description").toString();
+            e.pageUrl = o.value("page_url").toString();
+            e.iconUrl = o.value("image_url").toString();
+            for (const auto& t : o.value("tags").toArray()) e.tags.append(t.toString());
+
+            QString directUrl = o.value("url").toString();
+            QJsonArray verArr = o.value("versions").toArray();
+            if (!verArr.isEmpty()) {
+                for (const auto& vv : verArr) {
+                    QJsonObject vo = vv.toObject();
+                    e.versions.append({vo.value("label").toString(), vo.value("url").toString(directUrl)});
+                }
+            } else if (!e.mcVersion.isEmpty()) {
+                QStringList parts = e.mcVersion.split(QRegularExpression("[,;/]+"), Qt::SkipEmptyParts);
+                for (QString part : parts) {
+                    part = part.trimmed();
+                    if (!part.isEmpty()) e.versions.append({part, directUrl});
+                }
             }
-        }
-        m_cfOffset = offset + data.size();
-        int total = doc.value("pagination").toObject().value("totalCount").toInt();
-        m_loadMoreBtn->setVisible(m_cfOffset < total); 
-        m_statusLabel->setText(tr("Loaded %1 of %2 worlds").arg(m_entries.size()).arg(total)); if (m_listWidget->count() > 0 && m_listWidget->currentRow() < 0) m_listWidget->setCurrentRow(0); onSelectionChanged();
-    });
-}
+            if (e.versions.isEmpty() && !directUrl.isEmpty()) {
+                e.versions.append({e.mcVersion.isEmpty() ? "Latest" : e.mcVersion, directUrl});
+            }
 
-void WorldSourcePage::searchPlanetMinecraft(const QString& query) {
-    m_statusLabel->setText(tr("Loading PlanetMinecraft feed..."));
-    QNetworkRequest req{QUrl("https://planetminecraft.com")};
-    req.setRawHeader("User-Agent", "Mozilla/5.0"); req.setRawHeader("Referer", req.url().toEncoded());
-    auto* reply = APPLICATION->network()->get(req);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, query]() {
-        reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) { m_statusLabel->setText(reply->errorString()); return; }
-        QString xml = QString::fromUtf8(reply->readAll());
-        QRegularExpression re(QStringLiteral("<item>.*?<title><!\\[CDATA\\[(.*?)\\]\\]></title>.*?<link>(.*?)</link>.*?<description><!\\[CDATA\\[(.*?)\\]\\]></description>.*?</item>"), QRegularExpression::DotMatchesEverythingOption);
-        auto it = re.globalMatch(xml); QString flt = query.toLower();
-        while (it.hasNext()) {
-            auto m = it.next();
-            WorldEntry e; e.title = m.captured(1).trimmed(); e.pageUrl = m.captured(2).trimmed();
-            QString descHtml = m.captured(3);
-            QRegularExpression imgRe(QStringLiteral("src=\"([^\"]+)\""));
-            auto im = imgRe.match(descHtml); if (im.hasMatch()) e.iconUrl = im.captured(1);
-            e.summary = descHtml.remove(QRegularExpression(QStringLiteral("<[^>]*>"))).trimmed().left(160);
-            e.description = e.summary; e.versions.append(WorldVersionItem{"Open on PlanetMinecraft.com", ""});
-            if (!flt.isEmpty() && !e.title.toLower().contains(flt) && !e.summary.toLower().contains(flt)) continue;
-            int row = m_entries.size(); m_entries.append(e);
-            auto* item = new QListWidgetItem(icon(), e.title, m_listWidget);
-            item->setData(Qt::UserRole, e.summary); fetchIcon(row, e.iconUrl);
-        }
-        m_statusLabel->setText(tr("Found %1 maps on PlanetMinecraft").arg(m_entries.size()));
-    });
-}
+            if (!terms.isEmpty()) {
+                QString hay = (e.title + " " + e.author + " " + e.verifiedBy + " " + e.category + " " + e.mcVersion + " " + e.description + " " + e.tags.join(" ")).toLower();
+                bool ok = true;
+                for (const QString& term : terms) {
+                    if (!hay.contains(term)) { ok = false; break; }
+                }
+                if (!ok) continue;
+            }
 
-void WorldSourcePage::searchMinecraftMaps(const QString& query) {
-    m_statusLabel->setText(tr("Searching MinecraftMaps.com..."));
-    QUrl url("https://minecraftmaps.com");
-    if (!query.isEmpty()) { url = QUrl("https://minecraftmaps.com"); QUrlQuery q; q.addQueryItem("option", "com_jdownloads"); q.addQueryItem("view", "search"); q.addQueryItem("searchword", query); url.setQuery(q); }
-    QNetworkRequest req(url); req.setRawHeader("User-Agent", "Mozilla/5.0");
-    auto* reply = APPLICATION->network()->get(req);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
-        reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError) { m_statusLabel->setText(reply->errorString()); return; }
-        QString html = QString::fromUtf8(reply->readAll());
-        QRegularExpression re(QStringLiteral("<a[^>]+href=\"(/[^\"]+maps/[^\"]+)\"[^>]*>([^<]{3,80})</a>"));
-        auto it = re.globalMatch(html);
-        while (it.hasNext()) {
-            auto m = it.next(); QString href = m.captured(1); QString title = m.captured(2).trimmed();
-            if (title.contains("Download") || title.contains("Maps")) continue;
-            WorldEntry e; e.title = title; e.pageUrl = "https://minecraftmaps.com" + href;
-            e.summary = "MinecraftMaps.com — " + e.pageUrl; e.description = e.summary;
-            e.versions.append(WorldVersionItem{"Open on MinecraftMaps.com", ""});
             m_entries.append(e);
-            auto* item = new QListWidgetItem(icon(), e.title, m_listWidget);
+            QString sub = e.category;
+            if (!e.mcVersion.isEmpty()) sub += (sub.isEmpty() ? "" : " • ") + e.mcVersion;
+            if (!e.author.isEmpty()) sub += " • by " + e.author;
+            if (!e.verifiedBy.isEmpty()) sub += " (Verified: " + e.verifiedBy + ")";
+            auto *item = new QListWidgetItem(e.title + (sub.isEmpty() ? "" : "\n" + sub));
             item->setData(Qt::UserRole, e.summary);
+            m_listWidget->addItem(item);
+            if (m_entries.size() <= 120 && !e.iconUrl.isEmpty()) fetchIcon(m_entries.size() - 1, e.iconUrl);
         }
-        m_statusLabel->setText(tr("Found %1 maps on MinecraftMaps").arg(m_entries.size()));
+
+        if (m_categoryBox->count() <= 1 && !catList.isEmpty()) {
+            m_categoryBox->blockSignals(true);
+            m_categoryBox->clear();
+            m_categoryBox->addItem(tr("All Categories"), QString());
+            std::sort(catList.begin(), catList.end());
+            for (const QString& c : catList) m_categoryBox->addItem(c, c);
+            int idx = m_categoryBox->findData(selCat);
+            if (idx >= 0) m_categoryBox->setCurrentIndex(idx);
+            m_categoryBox->blockSignals(false);
+        }
+        m_categoryBox->setVisible(m_categoryBox->count() > 1);
+        m_descBrowser->setVisible(true);
+        m_statusLabel->setText(tr("Found %1 worlds").arg(m_entries.size()));
+        if (m_listWidget->count() > 0) {
+            m_listWidget->setCurrentRow(0);
+            onSelectionChanged();
+        }
+    };
+
+    static QHash<QString, QByteArray> s_jsonCache;
+    if (s_jsonCache.contains(url)) {
+        applyFilter(s_jsonCache.value(url));
+        return;
+    }
+
+    m_statusLabel->setText(tr("Loading catalog..."));
+    QNetworkRequest req{QUrl(url)};
+    req.setRawHeader("User-Agent", "PineconeMC/1.0");
+    auto *reply = APPLICATION->network()->get(req);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, url, applyFilter]() {
+        reply->deleteLater();
+        if (reply->error() != QNetworkReply::NoError) {
+            m_statusLabel->setText(tr("Failed to load catalog: %1").arg(reply->errorString()));
+            return;
+        }
+        QByteArray raw = reply->readAll();
+        s_jsonCache.insert(url, raw);
+        applyFilter(raw);
     });
 }
 
 void WorldSourcePage::onSelectionChanged() {
+    if (m_descBrowser) m_descBrowser->setVisible(true);
     int row = m_listWidget->currentRow();
     m_versionBox->clear();
     if (row < 0 || row >= m_entries.size()) { m_installBtn->setEnabled(false); return; }
@@ -457,7 +445,7 @@ void WorldSourcePage::onInstallClicked() {
                                 return;
                             }
                             f3.close(); QFile::remove(tmpZip);
-                            QDesktopServices::openUrl(QUrl(e.pageUrl));
+                            m_statusLabel->setText(tr("Cloudflare protected: use the page link in description to download zip — launcher auto-installs it!"));
                         });
                         QStringList a2; a2 << "-sSL" << "-A" << "Mozilla/5.0" << "-e" << e.pageUrl << "-o" << tmpZip << dl; proc2->start("curl", a2);
                         return;
@@ -500,7 +488,7 @@ void WorldSourcePage::onInstallClicked() {
                 if (!openTarget.endsWith('/')) openTarget += '/';
                 openTarget += "download/worldmap/";
             }
-            QDesktopServices::openUrl(QUrl(openTarget));
+            m_statusLabel->setText(tr("Cloudflare protected: click Download on the page link in description, launcher will auto-install the zip!"));
         });
         proc->start("curl", args);
     });
