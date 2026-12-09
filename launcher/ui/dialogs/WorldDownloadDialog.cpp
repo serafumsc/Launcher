@@ -198,7 +198,8 @@ void WorldSourcePage::onLoadMore() {
     if (m_type == SourceType::CurseForge) searchCurseForge(m_searchEdit->text().trimmed(), m_cfOffset);
 }
 
-void WorldSourcePage::loadCustomJson(const QString& url, const QString& query) {
+void WorldSourcePage::loadCustomJson(const QString& url) {
+    QString query = m_searchEdit->text().trimmed();
     auto applyFilter = [this, query](const QByteArray& raw) {
         QJsonDocument doc = QJsonDocument::fromJson(raw);
         QJsonArray arr = doc.isObject() ? doc.object().value("worlds").toArray() : doc.array();
