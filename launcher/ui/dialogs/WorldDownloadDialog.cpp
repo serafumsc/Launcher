@@ -417,7 +417,7 @@ void WorldSourcePage::onSelectionChanged() {
         return;
     }
     const auto& e = m_entries[row];
-    for (const auto& v : e.versions) m_versionBox->addItem(v.label, v.url);
+    for (const auto& v : e.versions) m_versionBox->addItem(v.label, v.downloadUrl);
     if (m_versionBox->count() == 0) m_versionBox->addItem(e.mcVersion.isEmpty() ? tr("Latest") : e.mcVersion, QString());
     m_installBtn->setEnabled(true);
 
