@@ -409,32 +409,30 @@ void WorldSourcePage::searchMinecraftMaps(const QString& query) {
 
 void WorldSourcePage::onSelectionChanged() {
     if (m_descBrowser) m_descBrowser->setVisible(true);
-    if (m_descBrowser) m_descBrowser->setVisible(true);
     int row = m_listWidget->currentRow();
     m_versionBox->clear();
-    if (row < 0 || row >= m_entries.size()) { m_installBtn->setEnabled(false); return; }
+    if (row < 0 || row >= m_entries.size()) {
+        m_installBtn->setEnabled(false);
+        m_descBrowser->clear();
+        return;
+    }
     const auto& e = m_entries[row];
-    for (const auto& v : e.versions) m_versionBox->addItem(v.label, v.downloadUrl);
-    if (m_versionBox->count() == 0) m_versionBox->addItem("Latest Version", QString());
-    QString html = QString("<h2>%1</h2>").arg(e.title.toHtmlEscaped());
-    if (!e.tags.isEmpty()) {
-        html += "<p>";
-        for (const auto& t : e.tags) html += QString("<span style='background:#2b2d31;color:#dbdee1;padding:3px 8px;border-radius:10px;margin-right:6px;font-size:12px;'>• %1</span> ").arg(t.toHtmlEscaped());
-        html += "</p>";
-    }
-    if (!e.author.isEmpty() || !e.verifiedBy.isEmpty() || !e.mcVersion.isEmpty()) {
-        html += "<p style='line-height:1.5;'>";
-        if (!e.author.isEmpty()) html += QString("<b>Map By:</b> %1<br>").arg(e.author.toHtmlEscaped());
-        if (!e.verifiedBy.isEmpty()) html += QString("<b>Verified By:</b> %1<br>").arg(e.verifiedBy.toHtmlEscaped());
-        if (!e.mcVersion.isEmpty()) html += QString("<b>Version:</b> %1<br>").arg(e.mcVersion.toHtmlEscaped());
-        html += "</p>";
-    }
-    if (!e.videoUrl.isEmpty()) html += QString("<p><a href=\"%1\">%1</a></p>").arg(e.videoUrl);
-    if (!e.pageUrl.isEmpty()) html += QString("<p><a href=\"%1\">Open Source Page</a></p>").arg(e.pageUrl);
-    html += QString("<p>%1</p>").arg(e.description.toHtmlEscaped());
-    if (!e.iconUrl.isEmpty()) html += QString("<p><img src=\"%1\" width=\"420\"></p>").arg(e.iconUrl);
-    m_descBrowser->setHtml(html);
+    for (const auto& v : e.versions) m_versionBox->addItem(v.first, v.second);
+    if (m_versionBox->count() == 0) m_versionBox->addItem(e.mcVersion.isEmpty() ? tr("Latest") : e.mcVersion, QString());
     m_installBtn->setEnabled(true);
+
+    QString html = QString("<h3>%1</h3>").arg(e.title.toHtmlEscaped());
+    QStringList meta;
+    if (!e.category.isEmpty()) meta << QString("<b>Category:</b> %1").arg(e.category.toHtmlEscaped());
+    if (!e.mcVersion.isEmpty()) meta << QString("<b>Version:</b> %1").arg(e.mcVersion.toHtmlEscaped());
+    if (!e.author.isEmpty()) meta << QString("<b>Author:</b> %1").arg(e.author.toHtmlEscaped());
+    if (!e.verifiedBy.isEmpty()) meta << QString("<b>Verified by:</b> %1").arg(e.verifiedBy.toHtmlEscaped());
+    if (!meta.isEmpty()) html += QString("<p>%1</p>").arg(meta.join("<br>"));
+    if (!e.tags.isEmpty()) html += QString("<p><b>Tags:</b> %1</p>").arg(e.tags.join(", ").toHtmlEscaped());
+    QString body = !e.description.isEmpty() ? e.description : e.summary;
+    if (!body.isEmpty()) html += QString("<hr><p>%1</p>").arg(body.toHtmlEscaped().replace("\n", "<br>"));
+    if (!e.pageUrl.isEmpty()) html += QString("<p><a href=\"%1\">Open Source / Download Page</a></p>").arg(e.pageUrl.toHtmlEscaped());
+    m_descBrowser->setHtml(html);
 }
 
 void WorldSourcePage::onInstallClicked() {
