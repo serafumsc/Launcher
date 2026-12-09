@@ -220,6 +220,10 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
                 catList.append(cat);
             }
             if (!selCat.isEmpty() && cat.compare(selCat, Qt::CaseInsensitive) != 0) continue;
+            auto *vf = findChild<QComboBox*>("verFilterBox");
+            if (vf && !vf->currentData().toString().isEmpty() && !o.value("mc_version").toString().contains(vf->currentData().toString(), Qt::CaseInsensitive)) continue;
+            auto *lf = findChild<QComboBox*>("langFilterBox");
+            if (lf && !lf->currentData().toString().isEmpty() && !(o.value("title").toString() + " " + o.value("description").toString() + " " + o.value("language").toString()).contains(lf->currentData().toString(), Qt::CaseInsensitive)) continue;
 
             WorldEntry e;
             e.title = o.value("title").toString();
@@ -618,7 +622,32 @@ void WorldSourcePage::onInstallClicked() {
                 if (!openTarget.endsWith('/')) openTarget += '/';
                 openTarget += "download/worldmap/";
             }
-            m_statusLabel->setText(tr("Cloudflare protected: click Download on the page link in description, launcher will auto-install the zip!"));
+            #ifdef Q_OS_WIN
+        m_statusLabel->setText(tr("Downloading in background via headless Edge..."));
+        QString edgeDlDir = FS::PathCombine(QDir::tempPath(), QString("pmc_edge_%1").arg(QDateTime::currentMSecsSinceEpoch()));
+        QDir().mkpath(edgeDlDir);
+        QString edgeProfile = FS::PathCombine(edgeDlDir, "profile");
+        QString targetPage = e.pageUrl;
+        if (targetPage.contains("https://planetminecraft.com") && !targetPage.contains("/download/")) {
+            if (!targetPage.endsWith('/')) targetPage += '/';
+            targetPage += "download/worldmap/file/";
+        }
+        QString edgeExe = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+        if (!QFileInfo::exists(edgeExe)) edgeExe = "C:/Program Files/Microsoft/Edge/Application/msedge.exe";
+        QString dlDir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+        QString psCmd = QString("$p = Start-Process -FilePath '%1' -ArgumentList '--headless=new','--no-sandbox','--disable-gpu','--user-data-dir=%2','%3' -PassThru; $start = Get-Date; $end = $start.AddSeconds(25); while ((Get-Date) -lt $end) { $z = Get-ChildItem -Path '%4' -Filter '*.zip' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -ge $start.AddSeconds(-2) -and $_.Length -gt 1024 } | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if ($z) { Start-Sleep -Milliseconds 700; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Write-Output $z.FullName; exit 0 }; Start-Sleep -Milliseconds 500 }; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue").arg(edgeExe, edgeProfile, targetPage, dlDir);
+        auto *edgeProc = new QProcess(this);
+        connect(edgeProc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, edgeProc, edgeDlDir, e](int, QProcess::ExitStatus) {
+            QString foundZip = QString::fromLocal8Bit(edgeProc->readAllStandardOutput()).trimmed();
+            edgeProc->deleteLater();
+            if (!foundZip.isEmpty() && QFileInfo::exists(foundZip)) { installLocalZip(foundZip, e.title); QFile::remove(foundZip); }
+            else { m_statusLabel->setText(tr("Blocked by site captcha — click Open Source link in description.")); }
+            QDir(edgeDlDir).removeRecursively();
+        });
+        edgeProc->start("powershell", QStringList() << "-NoProfile" << "-WindowStyle" << "Hidden" << "-Command" << psCmd);
+#else
+        m_statusLabel->setText(tr("Use Open Source link in description."));
+#endif
         });
         proc->start("curl", args);
     });
