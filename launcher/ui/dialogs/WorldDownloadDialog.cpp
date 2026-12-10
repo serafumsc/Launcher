@@ -81,7 +81,7 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
         auto *verFilter = new QComboBox(this);
         verFilter->setObjectName("verFilterBox");
         verFilter->addItem(tr("All Versions"), QString());
-        for (const QString &v : {"26.3", "26.2", "26.1.2", "1.21.11", "1.21.8", "1.21.4", "1.20.4", "1.20.1", "1.16.1", "1.14.4", "1.8.9", "Bedrock"}) {
+        for (const char *v : {"26.3", "26.2", "26.1.2", "1.21.11", "1.21.8", "1.21.4", "1.20.4", "1.20.1", "1.16.1", "1.14.4", "1.8.9", "Bedrock"}) {
             verFilter->addItem(v, v);
         }
         topBar->addWidget(verFilter);
@@ -91,7 +91,7 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
             auto *langFilter = new QComboBox(this);
             langFilter->setObjectName("langFilterBox");
             langFilter->addItem(tr("All Languages"), QString());
-            for (const QString &lg : {"English", "Russian", "Spanish", "German", "French", "Chinese", "Japanese"}) {
+            for (const char *lg : {"English", "Russian", "Spanish", "German", "French", "Chinese", "Japanese"}) {
                 langFilter->addItem(lg, lg);
             }
             topBar->addWidget(langFilter);
