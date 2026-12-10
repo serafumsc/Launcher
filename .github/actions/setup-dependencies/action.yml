@@ -54,7 +54,7 @@ runs:
 
     # TODO(@getchoo): Get this working on MSYS2!
     - name: Setup ccache
-      if: ${{ (runner.os != 'Windows' || inputs.msystem == '') && inputs.build-type == 'Debug' }}
+      if: ${{ (runner.os != 'Windows' || inputs.msystem == '') && inputs.build-type == 'Debug' && inputs.msystem != 'CLANGARM64' }}
       uses: hendrikmuhs/ccache-action@v1.2.23
       with:
         variant: sccache
@@ -62,7 +62,7 @@ runs:
         key: ${{ runner.os }}-${{ runner.arch }}-${{ inputs.artifact-name }}-sccache
 
     - name: Use ccache on debug builds
-      if: ${{ inputs.build-type == 'Debug' }}
+      if: ${{ inputs.build-type == 'Debug' && inputs.msystem != 'CLANGARM64' }}
       shell: bash
       env:
         # Only use ccache on MSYS2
@@ -78,4 +78,4 @@ runs:
         aqtversion: "==3.1.*"
         version: ${{ inputs.qt-version }}
         modules: qtimageformats qtnetworkauth
-        cache: ${{ inputs.build-type == 'Debug' }}
+        cache: ${{ inputs.build-type == 'Debug' && inputs.msystem != 'CLANGARM64' }}
