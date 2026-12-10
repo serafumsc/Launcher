@@ -75,7 +75,7 @@ runs:
       if: ${{ inputs.msystem == '' }}
       uses: jurplel/install-qt-action@v4
       with:
-        setup-python: 'false'
+        arch: ${{ inputs.vcvars-arch == 'amd64_arm64' && 'win64_arm64' || 'win64_msvc2022_64' }}
         aqtversion: "==3.1.*"
         version: ${{ inputs.qt-version }}
         modules: qtimageformats qtnetworkauth
