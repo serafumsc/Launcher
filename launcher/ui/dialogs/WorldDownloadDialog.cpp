@@ -655,7 +655,7 @@ void WorldSourcePage::onInstallClicked() {
         }
         QString edgeExe = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
         if (!QFileInfo::exists(edgeExe)) edgeExe = "C:/Program Files/Microsoft/Edge/Application/msedge.exe";
-        QString dlDir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+        dlDir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
         QString psCmd = QString("$p = Start-Process -FilePath '%1' -ArgumentList '--headless=new','--no-sandbox','--disable-gpu','--user-data-dir=%2','%3' -PassThru; $start = Get-Date; $end = $start.AddSeconds(25); while ((Get-Date) -lt $end) { $z = Get-ChildItem -Path '%4' -Filter '*.zip' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -ge $start.AddSeconds(-2) -and $_.Length -gt 1024 } | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if ($z) { Start-Sleep -Milliseconds 700; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Write-Output $z.FullName; exit 0 }; Start-Sleep -Milliseconds 500 }; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue").arg(edgeExe, edgeProfile, targetPage, dlDir);
         auto *edgeProc = new QProcess(this);
         connect(edgeProc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, edgeProc, edgeDlDir, e](int, QProcess::ExitStatus) {
