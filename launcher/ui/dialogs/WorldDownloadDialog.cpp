@@ -244,8 +244,12 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
             auto *vf = findChild<QComboBox*>("verFilterBox");
             QString selVer = vf ? vf->currentData().toString().trimmed() : QString();
             if (!selVer.isEmpty()) {
-                QString mv = o.value("mc_version").toString();
+                QString mv = o.value("mc_version").toString().trimmed();
                 bool verMatch = mv.contains(selVer, Qt::CaseInsensitive);
+                if (!verMatch && mv.contains("1.8") && mv.contains("1.21+") && selVer.startsWith("1.")) {
+                    int minor = selVer.section('.', 1, 1).toInt();
+                    if (minor >= 8 && minor <= 21) verMatch = true;
+                }
                 for (const auto& vv : o.value("versions").toArray()) {
                     if (vv.toObject().value("label").toString().contains(selVer, Qt::CaseInsensitive)) { verMatch = true; break; }
                 }
