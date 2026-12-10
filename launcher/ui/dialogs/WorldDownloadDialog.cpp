@@ -675,7 +675,35 @@ void WorldSourcePage::onInstallClicked() {
             QString foundZip = QString::fromLocal8Bit(edgeProc->readAllStandardOutput()).trimmed();
             edgeProc->deleteLater();
             if (!foundZip.isEmpty() && QFileInfo::exists(foundZip)) { installLocalZip(foundZip, e.title); QFile::remove(foundZip); }
-            else { m_statusLabel->setText(tr("Blocked by site captcha — click Open Source link in description.")); }
+            else {
+                m_statusLabel->setText(tr("Opening download page — save the zip and launcher will auto-install it!"));
+                QString dlFolder = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+                if (!dlFolder.isEmpty()) {
+                    qint64 t0 = QDateTime::currentMSecsSinceEpoch();
+                    auto *tmr = new QTimer(this);
+                    tmr->setInterval(1500);
+                    connect(tmr, &QTimer::timeout, this, [this, tmr, dlFolder, t0, e]() {
+                        if (QDateTime::currentMSecsSinceEpoch() - t0 > 180000) { tmr->stop(); tmr->deleteLater(); return; }
+                        for (const QFileInfo &fi : QDir(dlFolder).entryInfoList({"*.zip"}, QDir::Files, QDir::Time)) {
+                            if (fi.lastModified().toMSecsSinceEpoch() >= t0 - 2000 && fi.size() > 1024) {
+                                QFile f(fi.absoluteFilePath());
+                                if (f.open(QIODevice::ReadOnly) && f.read(4).startsWith("PK\x03\x04")) {
+                                    f.close(); tmr->stop(); tmr->deleteLater();
+                                    installLocalZip(fi.absoluteFilePath(), e.title);
+                                    return;
+                                }
+                            }
+                        }
+                    });
+                    tmr->start();
+                }
+                QString openUrl = e.pageUrl;
+                if (openUrl.contains("https://planetminecraft.com") && !openUrl.contains("/download/")) {
+                    if (!openUrl.endsWith('/')) openUrl += '/';
+                    openUrl += "download/worldmap/";
+                }
+                QDesktopServices::openUrl(QUrl(openUrl));
+            }
             QDir(edgeDlDir).removeRecursively();
         });
         edgeProc->start("powershell", QStringList() << "-NoProfile" << "-WindowStyle" << "Hidden" << "-Command" << psCmd);
