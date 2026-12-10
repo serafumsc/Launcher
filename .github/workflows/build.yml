@@ -90,7 +90,7 @@ jobs:
             msystem: CLANGARM64
             vcvars-arch: amd64_arm64
 
-          - os: windows-2022
+          - os: windows-11-arm
             artifact-name: Windows-MSVC
             cmake-preset: windows_msvc
             # TODO(@getchoo): This is the default in setup-dependencies/windows. Why isn't it working?!?!
