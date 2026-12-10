@@ -87,7 +87,7 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
         topBar->addWidget(verFilter);
         connect(verFilter, &QComboBox::currentIndexChanged, this, [this](int) { onNewSearch(); });
 
-        if (m_type == SourceType::PlanetMinecraft) {
+        if (m_type == SourceType::MinecraftMaps) {
             auto *langFilter = new QComboBox(this);
             langFilter->setObjectName("langFilterBox");
             langFilter->addItem(tr("All Languages"), QString());
@@ -242,9 +242,21 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
             }
             if (!selCat.isEmpty() && cat.compare(selCat, Qt::CaseInsensitive) != 0) continue;
             auto *vf = findChild<QComboBox*>("verFilterBox");
-            if (vf && !vf->currentData().toString().isEmpty() && !o.value("mc_version").toString().contains(vf->currentData().toString(), Qt::CaseInsensitive)) continue;
+            QString selVer = vf ? vf->currentData().toString().trimmed() : QString();
+            if (!selVer.isEmpty()) {
+                QString mv = o.value("mc_version").toString();
+                bool verMatch = mv.contains(selVer, Qt::CaseInsensitive);
+                for (const auto& vv : o.value("versions").toArray()) {
+                    if (vv.toObject().value("label").toString().contains(selVer, Qt::CaseInsensitive)) { verMatch = true; break; }
+                }
+                if (!verMatch) continue;
+            }
             auto *lf = findChild<QComboBox*>("langFilterBox");
-            if (lf && !lf->currentData().toString().isEmpty() && !(o.value("title").toString() + " " + o.value("description").toString() + " " + o.value("language").toString()).contains(lf->currentData().toString(), Qt::CaseInsensitive)) continue;
+            QString selLang = lf ? lf->currentData().toString().trimmed() : QString();
+            if (!selLang.isEmpty()) {
+                QString langVal = o.value("language").toString("English");
+                if (!langVal.contains(selLang, Qt::CaseInsensitive)) continue;
+            }
 
             WorldEntry e;
             e.title = o.value("title").toString();
@@ -296,14 +308,15 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
             if (m_entries.size() <= 120 && !e.iconUrl.isEmpty()) fetchIcon(m_entries.size() - 1, e.iconUrl);
         }
 
-        if (m_categoryBox->count() <= 1 && !catList.isEmpty()) {
+        if (!catList.isEmpty()) {
+            QString curData = m_categoryBox->currentData().toString();
             m_categoryBox->blockSignals(true);
             m_categoryBox->clear();
-            m_categoryBox->addItem(tr("All Categories"), QString());
+            m_categoryBox->addItem(m_type == SourceType::Discord ? tr("All Servers") : tr("All Categories"), QString());
             std::sort(catList.begin(), catList.end());
             for (const QString& c : catList) m_categoryBox->addItem(c, c);
-            int idx = m_categoryBox->findData(selCat);
-            if (idx >= 0) m_categoryBox->setCurrentIndex(idx);
+            int idx = m_categoryBox->findData(curData);
+            m_categoryBox->setCurrentIndex(idx >= 0 ? idx : 0);
             m_categoryBox->blockSignals(false);
         }
         m_categoryBox->setVisible(m_categoryBox->count() > 1);
