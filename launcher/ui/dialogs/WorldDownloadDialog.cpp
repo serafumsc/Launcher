@@ -76,7 +76,28 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
     }
     auto* searchBtn = new QPushButton(tr("Search"), this);
     topBar->addWidget(m_searchEdit, 1);
-    if (m_type == SourceType::Discord) topBar->addWidget(m_categoryBox);
+    if (m_type != SourceType::CurseForge) {
+        topBar->addWidget(m_categoryBox);
+        auto *verFilter = new QComboBox(this);
+        verFilter->setObjectName("verFilterBox");
+        verFilter->addItem(tr("All Versions"), QString());
+        for (const QString &v : {"26.3", "26.2", "26.1.2", "1.21.11", "1.21.8", "1.21.4", "1.20.4", "1.20.1", "1.16.1", "1.14.4", "1.8.9", "Bedrock"}) {
+            verFilter->addItem(v, v);
+        }
+        topBar->addWidget(verFilter);
+        connect(verFilter, &QComboBox::currentIndexChanged, this, [this](int) { onNewSearch(); });
+
+        if (m_type == SourceType::PlanetMinecraft) {
+            auto *langFilter = new QComboBox(this);
+            langFilter->setObjectName("langFilterBox");
+            langFilter->addItem(tr("All Languages"), QString());
+            for (const QString &lg : {"English", "Russian", "Spanish", "German", "French", "Chinese", "Japanese"}) {
+                langFilter->addItem(lg, lg);
+            }
+            topBar->addWidget(langFilter);
+            connect(langFilter, &QComboBox::currentIndexChanged, this, [this](int) { onNewSearch(); });
+        }
+    }
     topBar->addWidget(searchBtn);
     mainLayout->addLayout(topBar);
 
