@@ -61,7 +61,7 @@ runs:
         echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT" >> "$GITHUB_ENV"
 
     - name: Setup MSYS2 (MinGW)
-      if: ${{ inputs.msystem != '' }}
+      if: ${{ inputs.msystem != '' && inputs.msystem != 'CLANGARM64' }}
       uses: msys2/setup-msys2@v2
       with:
         msystem: ${{ inputs.msystem }}
@@ -84,13 +84,13 @@ runs:
           libarchive:p
 
     - name: List pacman packages (MinGW)
-      if: ${{ inputs.msystem != '' }}
+      if: ${{ inputs.msystem != '' && inputs.msystem != 'CLANGARM64' }}
       shell: msys2 {0}
       run: |
         pacman -Qe
 
     - name: Retrieve ccache cache (MinGW)
-      if: ${{ inputs.msystem != '' && inputs.build-type == 'Debug' }}
+      if: ${{ inputs.msystem != '' && inputs.msystem != 'CLANGARM64' && inputs.build-type == 'Debug' }}
       uses: actions/cache@v5.0.5
       with:
         path: '${{ github.workspace }}\.ccache'
@@ -99,7 +99,7 @@ runs:
           ${{ runner.os }}-mingw-w64-ccache
 
     - name: Setup ccache (MinGW)
-      if: ${{ inputs.msystem != '' && inputs.build-type == 'Debug' }}
+      if: ${{ inputs.msystem != '' && inputs.msystem != 'CLANGARM64' && inputs.build-type == 'Debug' }}
       shell: msys2 {0}
       run: |
         ccache --set-config=cache_dir='${{ github.workspace }}\.ccache'
