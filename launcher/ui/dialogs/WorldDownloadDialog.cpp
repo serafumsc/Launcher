@@ -87,11 +87,19 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
         topBar->addWidget(verFilter);
         connect(verFilter, &QComboBox::currentIndexChanged, this, [this](int) { onNewSearch(); });
 
+                auto *modeFilter = new QComboBox(this);
+        modeFilter->setObjectName("modeFilterBox");
+        modeFilter->addItem(tr("All Modes"), QString());
+        modeFilter->addItem(tr("Singleplayer"), "Singleplayer");
+        modeFilter->addItem(tr("Multiplayer"), "Multiplayer");
+        topBar->addWidget(modeFilter);
+        connect(modeFilter, &QComboBox::currentIndexChanged, this, [this](int) { onNewSearch(); });
+
         if (m_type == SourceType::MinecraftMaps) {
             auto *langFilter = new QComboBox(this);
             langFilter->setObjectName("langFilterBox");
             langFilter->addItem(tr("All Languages"), QString());
-            for (const char *lg : {"English", "Russian", "Spanish", "German", "French", "Chinese", "Japanese"}) {
+            for (const char *lg : {"English", "Russian", "Spanish", "German", "French", "Portuguese", "Chinese", "Japanese", "Korean", "Italian", "Polish"}) {
                 langFilter->addItem(lg, lg);
             }
             topBar->addWidget(langFilter);
@@ -107,14 +115,18 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
     leftLayout->setContentsMargins(0, 0, 0, 0);
     m_listWidget = new QListWidget(leftBox);
     m_listWidget->setItemDelegate(new WorldCardDelegate(m_listWidget));
-    m_listWidget->setIconSize(QSize(48, 48)); connect(m_listWidget->verticalScrollBar(), &QScrollBar::valueChanged, this, [this](int val) { if (m_type == SourceType::CurseForge && m_loadMoreBtn->isVisible() && this->m_loadMoreBtn->isEnabled() && val >= m_listWidget->verticalScrollBar()->maximum() - 2) onLoadMore(); });
+    m_listWidget->setIconSize(QSize(48, 48));
+    connect(m_listWidget->verticalScrollBar(), &QScrollBar::valueChanged, this, [this](int val) {
+        if (m_type == SourceType::CurseForge && m_loadMoreBtn->isVisible() && this->m_loadMoreBtn->isEnabled() && val >= m_listWidget->verticalScrollBar()->maximum() - 2) onLoadMore();
+    });
     m_loadMoreBtn = new QPushButton(tr("Load More Worlds..."), leftBox);
     m_loadMoreBtn->setVisible(m_type == SourceType::CurseForge);
     leftLayout->addWidget(m_listWidget, 1);
     leftLayout->addWidget(m_loadMoreBtn);
 
     m_descBrowser = new QTextBrowser(splitter);
-    m_descBrowser->setOpenExternalLinks(true); m_descBrowser->setMinimumWidth(250);
+    m_descBrowser->setOpenExternalLinks(true);
+    m_descBrowser->setMinimumWidth(250);
     splitter->setStretchFactor(0, 3);
     splitter->setStretchFactor(1, 2);
     splitter->setCollapsible(0, false);
@@ -127,7 +139,9 @@ WorldSourcePage::WorldSourcePage(SourceType type, BaseInstance* instance, QWidge
     m_sortBox->addItem(tr("Sort by Popularity"), "2");
     m_sortBox->addItem(tr("Sort by Downloads"), "6");
     m_sortBox->addItem(tr("Sort by Last Updated"), "3");
-    m_sortBox->setVisible(m_type == SourceType::CurseForge);
+    m_sortBox->addItem(tr("Sort by Name"), "4");
+    m_sortBox->setVisible(true);
+
     m_statusLabel = new QLabel(tr("Ready"), this);
     m_versionBox = new QComboBox(this);
     m_versionBox->setMinimumWidth(180);
@@ -236,16 +250,54 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
         m_entries.clear();
         m_listWidget->clear();
 
+                struct SortableWorld {
+            WorldEntry entry;
+            int downloads = 0;
+            double rating = 0.0;
+            QString updatedAt;
+        };
+        QVector<SortableWorld> collected;
+
+        auto *mf = findChild<QComboBox*>("modeFilterBox");
+        QString selMode = mf ? mf->currentData().toString().trimmed() : QString();
+
         QStringList terms = query.trimmed().toLower().split(' ', Qt::SkipEmptyParts);
         for (const auto& v : arr) {
             QJsonObject o = v.toObject();
             QString cat = o.value("category").toString().trimmed();
-            if (!cat.isEmpty() && !seenCats.contains(cat)) {
-                seenCats.insert(cat);
-                catList.append(cat);
+            QStringList itemCats;
+            if (!cat.isEmpty()) itemCats.append(cat);
+            for (const auto& cVal : o.value("categories").toArray()) {
+                QString sc = cVal.toString().trimmed();
+                if (!sc.isEmpty() && !itemCats.contains(sc, Qt::CaseInsensitive)) itemCats.append(sc);
             }
-            if (!selCat.isEmpty() && cat.compare(selCat, Qt::CaseInsensitive) != 0) continue;
-                        auto *vf = findChild<QComboBox*>("verFilterBox");
+            for (const QString& c : itemCats) {
+                if (!seenCats.contains(c)) {
+                    seenCats.insert(c);
+                    catList.append(c);
+                }
+            }
+            if (!selCat.isEmpty()) {
+                bool catOk = false;
+                for (const QString& c : itemCats) {
+                    if (c.compare(selCat, Qt::CaseInsensitive) == 0) { catOk = true; break; }
+                }
+                if (!catOk) continue;
+            }
+
+            if (!selMode.isEmpty()) {
+                QString pm = o.value("play_mode").toString().trimmed();
+                QStringList tagList;
+                for (const auto& t : o.value("tags").toArray()) tagList.append(t.toString());
+                QString combined = (pm + " " + tagList.join(" ")).toLower();
+                if (selMode == "Multiplayer") {
+                    if (!combined.contains("multiplayer") && !combined.contains("co-op") && !combined.contains("coop") && !combined.contains("both") && !combined.contains("pvp")) continue;
+                } else if (selMode == "Singleplayer") {
+                    if (!pm.isEmpty() && !combined.contains("singleplayer") && !combined.contains("both")) continue;
+                }
+            }
+
+            auto *vf = findChild<QComboBox*>("verFilterBox");
             QString selVer = vf ? vf->currentData().toString().trimmed() : QString();
             if (!selVer.isEmpty()) {
                 QString mv = o.value("mc_version").toString().trimmed();
@@ -265,32 +317,32 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
             auto *lf = findChild<QComboBox*>("langFilterBox");
             QString selLang = lf ? lf->currentData().toString().trimmed() : QString();
             if (!selLang.isEmpty()) {
-                QString langVal = o.value("language").toString("English");
-                if (!langVal.contains(selLang, Qt::CaseInsensitive)) continue;
+                QString langVal = o.value("language").toString("English").trimmed();
+                if (langVal.compare(selLang, Qt::CaseInsensitive) != 0) continue;
             }
 
-                        auto fixRawUrl = [](QString u) {
-                QString bad = QString("https://") + "github" + "usercontent.com";
-                                QString good = QString("https://raw.") + "github" + "https://usercontent.com";
-
+            auto fixRawUrl = [](QString u) {
+                QString bad = QString("https://") + "github" + "https://usercontent.com";
+                QString good = QString("https://raw.") + "github" + "https://usercontent.com";
                 if (u.startsWith(bad)) {
                     u.replace(bad, good);
                 }
                 return u;
             };
 
-
             WorldEntry e;
             e.title = o.value("title").toString();
             e.author = o.value("author").toString();
             e.verifiedBy = o.value("verified_by").toString();
             e.mcVersion = o.value("mc_version").toString();
-            e.category = cat;
+            e.category = itemCats.join(", ");
             e.summary = o.value("description").toString();
             e.description = o.value("description").toString();
             e.pageUrl = o.value("page_url").toString();
             e.iconUrl = o.value("image_url").toString();
             for (const auto& t : o.value("tags").toArray()) e.tags.append(t.toString());
+            QString pmVal = o.value("play_mode").toString().trimmed();
+            if (!pmVal.isEmpty() && !e.tags.contains(pmVal, Qt::CaseInsensitive)) e.tags.prepend(pmVal);
 
             QString directUrl = fixRawUrl(o.value("url").toString());
             QJsonArray verArr = o.value("versions").toArray();
@@ -319,6 +371,30 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
                 if (!ok) continue;
             }
 
+            SortableWorld sw;
+            sw.entry = e;
+            sw.downloads = o.value("downloads").toInt(0);
+            sw.rating = o.value("rating").toDouble(0.0);
+            sw.updatedAt = o.value("updated_at").toString(o.value("date").toString());
+            collected.append(sw);
+        }
+
+        QString sortMode = m_sortBox->currentData().toString();
+        if (sortMode == "6") {
+            std::sort(collected.begin(), collected.end(), [](const SortableWorld& a, const SortableWorld& b) { return a.downloads > b.downloads; });
+        } else if (sortMode == "3") {
+            std::sort(collected.begin(), collected.end(), [](const SortableWorld& a, const SortableWorld& b) { return a.updatedAt > b.updatedAt; });
+        } else if (sortMode == "4") {
+            std::sort(collected.begin(), collected.end(), [](const SortableWorld& a, const SortableWorld& b) { return a.entry.title.compare(b.entry.title, Qt::CaseInsensitive) < 0; });
+        } else if (sortMode == "2") {
+            std::sort(collected.begin(), collected.end(), [](const SortableWorld& a, const SortableWorld& b) {
+                if (!qFuzzyCompare(a.rating, b.rating)) return a.rating > b.rating;
+                return a.downloads > b.downloads;
+            });
+        }
+
+        for (const auto& sw : collected) {
+            const auto& e = sw.entry;
             m_entries.append(e);
             QString sub = e.category;
             if (!e.mcVersion.isEmpty()) sub += (sub.isEmpty() ? "" : " • ") + e.mcVersion;
@@ -329,9 +405,8 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
             item->setData(Qt::UserRole, e.summary);
             m_listWidget->addItem(item);
             if (m_entries.size() <= 120) fetchIcon(m_entries.size() - 1, e.iconUrl);
+        }
 
-
-        if (!catList.isEmpty()) {
             QString curData = m_categoryBox->currentData().toString();
             m_categoryBox->blockSignals(true);
             m_categoryBox->clear();
