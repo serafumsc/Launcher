@@ -407,7 +407,7 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
             if (m_entries.size() <= 120) fetchIcon(m_entries.size() - 1, e.iconUrl);
         }
 
-            QString curData = m_categoryBox->currentData().toString();
+if (!catList.isEmpty()) {            QString curData = m_categoryBox->currentData().toString();
             m_categoryBox->blockSignals(true);
             m_categoryBox->clear();
             m_categoryBox->addItem(m_type == SourceType::Discord ? tr("All Servers") : tr("All Categories"), QString());
