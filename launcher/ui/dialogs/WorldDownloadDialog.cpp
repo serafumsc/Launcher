@@ -235,6 +235,27 @@ void WorldSourcePage::fetchIcon(int row, const QString& rawUrl) {
         }
     });
 }
+void WorldSourcePage::onNewSearch() {
+    m_listWidget->clear();
+    m_entries.clear();
+    m_versionBox->clear();
+    m_installBtn->setEnabled(false);
+    m_cfOffset = 0;
+    QString base = QString("https://raw.") + "github" + "usercontent" + ".com";
+    base += "/serafumsc/meta/main/worlds/";
+    if (m_type == SourceType::CurseForge) searchCurseForge(q, 0);
+    else if (m_type == SourceType::PlanetMinecraft) loadCustomJson(base + "planetminecraft.json");
+    else if (m_type == SourceType::MinecraftMaps) loadCustomJson(base + "minecraftmaps.json");
+    else if (m_type == SourceType::Discord) loadCustomJson(base + "discord.json");
+    else if (m_type == SourceType::Speedrunning) loadCustomJson(base + "speedrun.json");
+    else if (m_type == SourceType::Draftout) loadCustomJson(base + "draftout.json");
+}
+
+void WorldSourcePage::onLoadMore() {
+    if (m_type == SourceType::CurseForge) searchCurseForge(m_searchEdit->text().trimmed(), m_cfOffset);
+}
+
+
 
 
 void WorldSourcePage::loadCustomJson(const QString& url) {
