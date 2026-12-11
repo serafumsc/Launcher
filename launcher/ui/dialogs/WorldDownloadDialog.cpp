@@ -187,37 +187,41 @@ QIcon WorldSourcePage::icon() const {
 
 QString WorldSourcePage::id() const { return displayName().toLower(); }
 
-void WorldSourcePage::fetchIcon(int row, const QString& url) {
-    if (url.isEmpty()) return;
-    QNetworkRequest req{QUrl(url)}; req.setRawHeader("User-Agent", "Mozilla/5.0"); req.setRawHeader("Referer", req.url().toEncoded()); req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+void WorldSourcePage::fetchIcon(int row, const QString& rawUrl) {
+    if (row < 0 || row >= m_listWidget->count()) return;
+    QString url = rawUrl.trimmed();
+        QString mHost = QString("minecraft") + "maps.com";
+    if (url.startsWith("https://" + mHost) && !url.startsWith("https://" + mHost + "/")) {
+        url.replace("https://" + mHost, "https://www." + mHost + "/");
+    }
+
+    if (url.isEmpty() || url == "https://minecraft.wiki") {
+        m_listWidget->item(row)->setIcon(icon());
+        return;
+    }
+    QNetworkRequest req{QUrl(url)};
+    req.setRawHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
+    if (url.contains("planetminecraft.com")) {
+        req.setRawHeader("Referer", "https://planetminecraft.com");
+    } else if (url.contains("minecraftmaps.com")) {
+        req.setRawHeader("Referer", "https://minecraftmaps.com");
+    }
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     auto* reply = APPLICATION->network()->get(req);
     connect(reply, &QNetworkReply::finished, this, [this, reply, row, url]() {
         reply->deleteLater();
-        if (reply->error() == QNetworkReply::NoError && row < m_listWidget->count()) {
-            QPixmap px; if (px.loadFromData(reply->readAll())) m_listWidget->item(row)->setIcon(QIcon(px)); m_descBrowser->document()->addResource(QTextDocument::ImageResource, QUrl(url), px); if (row == m_listWidget->currentRow()) onSelectionChanged();
+        if (row >= m_listWidget->count()) return;
+        QPixmap px;
+        if (reply->error() == QNetworkReply::NoError && px.loadFromData(reply->readAll())) {
+            m_listWidget->item(row)->setIcon(QIcon(px));
+            m_descBrowser->document()->addResource(QTextDocument::ImageResource, QUrl(url), px);
+            if (row == m_listWidget->currentRow()) onSelectionChanged();
+        } else {
+            m_listWidget->item(row)->setIcon(icon());
         }
     });
 }
 
-void WorldSourcePage::onNewSearch() {
-    m_listWidget->clear(); m_entries.clear(); m_versionBox->clear(); m_installBtn->setEnabled(false); m_cfOffset = 0;
-    QString q = m_searchEdit->text().trimmed();
-    if (m_type == SourceType::CurseForge) searchCurseForge(q, 0);
-    else if (m_type == SourceType::PlanetMinecraft) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/planetminecraft.json");
-    else if (m_type == SourceType::MinecraftMaps) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/minecraftmaps.json");
-    else if (m_type == SourceType::Discord) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/discord.json");
-    else if (m_type == SourceType::Speedrunning) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/speedrun.json");
-    else if (m_type == SourceType::Draftout) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/draftout.json");
-    else if (m_type == SourceType::PlanetMinecraft) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/planetminecraft.json");
-    else if (m_type == SourceType::MinecraftMaps) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/minecraftmaps.json");
-    else if (m_type == SourceType::Discord) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/discord.json");
-    else if (m_type == SourceType::Speedrunning) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/speedrun.json");
-    else if (m_type == SourceType::Draftout) loadCustomJson("https://raw.githubusercontent.com/serafumsc/meta/main/worlds/draftout.json");
-}
-
-void WorldSourcePage::onLoadMore() {
-    if (m_type == SourceType::CurseForge) searchCurseForge(m_searchEdit->text().trimmed(), m_cfOffset);
-}
 
 void WorldSourcePage::loadCustomJson(const QString& url) {
     QString query = m_searchEdit->text().trimmed();
@@ -241,12 +245,15 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
                 catList.append(cat);
             }
             if (!selCat.isEmpty() && cat.compare(selCat, Qt::CaseInsensitive) != 0) continue;
-            auto *vf = findChild<QComboBox*>("verFilterBox");
+                        auto *vf = findChild<QComboBox*>("verFilterBox");
             QString selVer = vf ? vf->currentData().toString().trimmed() : QString();
             if (!selVer.isEmpty()) {
                 QString mv = o.value("mc_version").toString().trimmed();
-                bool verMatch = mv.contains(selVer, Qt::CaseInsensitive);
-                if (!verMatch && mv.contains("1.8") && mv.contains("1.21+") && selVer.startsWith("1.")) {
+                bool isModernSel = selVer.startsWith("26.") || (selVer.startsWith("1.") && selVer.section('.', 1, 1).toInt() >= 8);
+                bool verMatch = mv.contains(selVer, Qt::CaseInsensitive)
+                    || (mv.compare("Latest", Qt::CaseInsensitive) == 0 && isModernSel)
+                    || (mv.contains("1.21+") && isModernSel);
+                if (!verMatch && mv.contains("1.8") && mv.contains("1.21") && selVer.startsWith("1.")) {
                     int minor = selVer.section('.', 1, 1).toInt();
                     if (minor >= 8 && minor <= 21) verMatch = true;
                 }
@@ -262,6 +269,17 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
                 if (!langVal.contains(selLang, Qt::CaseInsensitive)) continue;
             }
 
+                        auto fixRawUrl = [](QString u) {
+                QString bad = QString("https://") + "github" + "usercontent.com";
+                                QString good = QString("https://raw.") + "github" + "https://usercontent.com";
+
+                if (u.startsWith(bad)) {
+                    u.replace(bad, good);
+                }
+                return u;
+            };
+
+
             WorldEntry e;
             e.title = o.value("title").toString();
             e.author = o.value("author").toString();
@@ -274,12 +292,12 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
             e.iconUrl = o.value("image_url").toString();
             for (const auto& t : o.value("tags").toArray()) e.tags.append(t.toString());
 
-            QString directUrl = o.value("url").toString();
+            QString directUrl = fixRawUrl(o.value("url").toString());
             QJsonArray verArr = o.value("versions").toArray();
             if (!verArr.isEmpty()) {
                 for (const auto& vv : verArr) {
                     QJsonObject vo = vv.toObject();
-                    e.versions.append({vo.value("label").toString(), vo.value("url").toString(directUrl)});
+                    e.versions.append({vo.value("label").toString(), fixRawUrl(vo.value("url").toString(directUrl))});
                 }
             } else if (!e.mcVersion.isEmpty()) {
                 QStringList parts = e.mcVersion.split(QRegularExpression("[,;/]+"), Qt::SkipEmptyParts);
@@ -307,10 +325,11 @@ void WorldSourcePage::loadCustomJson(const QString& url) {
             if (!e.author.isEmpty()) sub += " • by " + e.author;
             if (!e.verifiedBy.isEmpty()) sub += " (Verified: " + e.verifiedBy + ")";
             auto *item = new QListWidgetItem(e.title + (sub.isEmpty() ? "" : "\n" + sub));
+            item->setIcon(icon());
             item->setData(Qt::UserRole, e.summary);
             m_listWidget->addItem(item);
-            if (m_entries.size() <= 120 && !e.iconUrl.isEmpty()) fetchIcon(m_entries.size() - 1, e.iconUrl);
-        }
+            if (m_entries.size() <= 120) fetchIcon(m_entries.size() - 1, e.iconUrl);
+
 
         if (!catList.isEmpty()) {
             QString curData = m_categoryBox->currentData().toString();
