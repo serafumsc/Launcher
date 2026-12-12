@@ -241,6 +241,7 @@ void WorldSourcePage::onNewSearch() {
     m_versionBox->clear();
     m_installBtn->setEnabled(false);
     m_cfOffset = 0;
+    QString q = m_searchEdit->text().trimmed();
     QString base = QString("https://raw.") + "github" + "usercontent" + ".com";
     base += "/serafumsc/meta/main/worlds/";
     if (m_type == SourceType::CurseForge) searchCurseForge(q, 0);
