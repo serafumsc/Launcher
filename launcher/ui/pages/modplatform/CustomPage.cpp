@@ -140,7 +140,7 @@ void CustomPage::openInternalChangelog()
         req.setHeader(QNetworkRequest::UserAgentHeader, "BetterPrismLauncher/1.1");
         auto* reply = nam->get(req);
 
-     connect(reply, &QNetworkReply::finished, dlg, [this, dlg, nam, reply, browser, ver, type, wikiUrl, omniUrl, hostWiki, pageToLoad, allowFallbackSearch, renderHtml]() {
+        QObject::connect(reply, &QNetworkReply::finished, dlg, [this, dlg, nam, reply, browser, ver, type, wikiUrl, omniUrl, hostWiki, pageToLoad, allowFallbackSearch, renderHtml]() {
             reply->deleteLater();
             if (reply->error() != QNetworkReply::NoError) {
                 browser->setHtml(QString::fromUtf8(R"(<h3>Minecraft %1</h3><p>Ошибка сети: %2</p><p><a href="%3">Открыть Minecraft Wiki</a> | <a href="%4">Каталог Omniarchive</a></p>)")
@@ -166,7 +166,7 @@ void CustomPage::openInternalChangelog()
                 sReq.setHeader(QNetworkRequest::UserAgentHeader, "BetterPrismLauncher/1.1");
                 auto* sReply = nam->get(sReq);
 
-                connect(sReply, &QNetworkReply::finished, dlg, [dlg, nam, sReply, browser, ver, type, wikiUrl, omniUrl, hostWiki, renderHtml]() {
+             QObject::connect(sReply, &QNetworkReply::finished, dlg, [dlg, nam, sReply, browser, ver, type, wikiUrl, omniUrl, hostWiki, renderHtml]() {
                     sReply->deleteLater();
                     const auto sDoc = QJsonDocument::fromJson(sReply->readAll());
                     const auto arr = sDoc.object()["query"].toObject()["search"].toArray();
@@ -178,7 +178,7 @@ void CustomPage::openInternalChangelog()
                             QNetworkRequest pReq(pUrl);
                             pReq.setHeader(QNetworkRequest::UserAgentHeader, "BetterPrismLauncher/1.1");
                             auto* pReply = nam->get(pReq);
-connect(pReply, &QNetworkReply::finished, dlg, [pReply, browser, ver, type, wikiUrl, omniUrl, foundTitle, renderHtml]() {
+QObject::connect(pReply, &QNetworkReply::finished, dlg, [pReply, browser, ver, type, wikiUrl, omniUrl, foundTitle, renderHtml]() {
 pReply->deleteLater();
 const auto pDoc = QJsonDocument::fromJson(pReply->readAll());
 const QString pHtml = pDoc.object()["parse"].toObject()["text"].toObject()["*"].toString();
