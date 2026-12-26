@@ -764,6 +764,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
         // Legacy settings
         m_settings->registerSetting("OnlineFixes", true);
+        m_settings->registerSetting("VersionDisplayFormat", 0);
+
 
         // Ely settings
         m_settings->registerSetting("ElyPatchPreference", 1);
