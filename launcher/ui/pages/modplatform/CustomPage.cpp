@@ -133,14 +133,14 @@ void CustomPage::openInternalChangelog()
         browser->setHtml(header + htmlText);
     };
 
-    auto fetchPage = [dlg, nam, browser, ver, type, wikiUrl, omniUrl, hostWiki, renderHtml](const QString& pageToLoad, bool allowFallbackSearch) {
+        auto fetchPage = [this, dlg, nam, browser, ver, type, wikiUrl, omniUrl, hostWiki, renderHtml](const QString& pageToLoad, bool allowFallbackSearch) {
         const QString encodedPage = QString::fromUtf8(QUrl::toPercentEncoding(pageToLoad));
         const QUrl apiUrl(hostWiki + "/api.php?action=parse&page=" + encodedPage + "&prop=text&disableeditsection=1&redirects=1&format=json");
         QNetworkRequest req(apiUrl);
         req.setHeader(QNetworkRequest::UserAgentHeader, "BetterPrismLauncher/1.1");
         auto* reply = nam->get(req);
 
-        connect(reply, &QNetworkReply::finished, dlg, [dlg, nam, reply, browser, ver, type, wikiUrl, omniUrl, hostWiki, pageToLoad, allowFallbackSearch, renderHtml]() {
+     connect(reply, &QNetworkReply::finished, dlg, [this, dlg, nam, reply, browser, ver, type, wikiUrl, omniUrl, hostWiki, pageToLoad, allowFallbackSearch, renderHtml]() {
             reply->deleteLater();
             if (reply->error() != QNetworkReply::NoError) {
                 browser->setHtml(QString::fromUtf8(R"(<h3>Minecraft %1</h3><p>Ошибка сети: %2</p><p><a href="%3">Открыть Minecraft Wiki</a> | <a href="%4">Каталог Omniarchive</a></p>)")
