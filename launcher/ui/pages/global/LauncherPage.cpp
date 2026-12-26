@@ -206,7 +206,8 @@ void LauncherPage::on_metadataEnableBtn_clicked()
 }
 
 void LauncherPage::applySettings()
-auto* s = APPLICATION->settings();
+{
+    auto* s = APPLICATION->settings();
 {
     if (m_versionFormatCombo) {
     s->set("VersionDisplayFormat", m_versionFormatCombo->currentData().toInt());
@@ -274,7 +275,7 @@ void LauncherPage::loadSettings()
 {
     auto* s = APPLICATION->settings();
     if (m_versionFormatCombo) {
-        int fmt = s->get("VersionDisplayFormat", 0).toInt();
+int fmt = s->get("VersionDisplayFormat").toInt();
         int idx = m_versionFormatCombo->findData(fmt);
         if (idx >= 0)
             m_versionFormatCombo->setCurrentIndex(idx);
