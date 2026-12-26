@@ -208,7 +208,6 @@ void LauncherPage::on_metadataEnableBtn_clicked()
 void LauncherPage::applySettings()
 {
     auto* s = APPLICATION->settings();
-{
     if (m_versionFormatCombo) {
     s->set("VersionDisplayFormat", m_versionFormatCombo->currentData().toInt());
 }
