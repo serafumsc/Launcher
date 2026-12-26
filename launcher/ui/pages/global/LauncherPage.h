@@ -81,6 +81,21 @@ class LauncherPage : public QWidget, public BasePage {
     QComboBox* m_versionFormatCombo = nullptr;
 
     Ui::LauncherPage* ui;
-}
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
