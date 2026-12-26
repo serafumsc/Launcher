@@ -42,6 +42,7 @@
 #include "java/JavaChecker.h"
 #include "ui/pages/BasePage.h"
 
+class QComboBox;
 class QTextCharFormat;
 class SettingsObject;
 
@@ -77,5 +78,9 @@ class LauncherPage : public QWidget, public BasePage {
     void on_metadataEnableBtn_clicked();
 
    private:
+    QComboBox* m_versionFormatCombo = nullptr;
+
     Ui::LauncherPage* ui;
-};
+}
+
+
