@@ -38,6 +38,9 @@
 
 #include "LauncherPage.h"
 #include "ui_LauncherPage.h"
+#include <QComboBox>
+#include <QHBoxLayout>
+#include <QLabel>
 
 #include <QDir>
 #include <QFileDialog>
@@ -74,6 +77,16 @@ LauncherPage::LauncherPage(QWidget* parent) : QWidget(parent), ui(new Ui::Launch
     ui->sortingModeGroup->setId(ui->sortByNameBtn, Sort_Name);
     ui->sortingModeGroup->setId(ui->sortLastLaunchedBtn, Sort_LastLaunch);
     ui->sortingModeGroup->setId(ui->sortByPlaytimeBtn, Sort_Playtime);
+auto* verFmtLayout = new QHBoxLayout();
+auto* verFmtLabel = new QLabel(tr("Отображение названий версий:"), this);
+m_versionFormatCombo = new QComboBox(this);
+m_versionFormatCombo->addItem(tr("Оригинал (a1.2.6, b1.7.3, 24w14a, 1.21.4-pre1)"), 0);
+m_versionFormatCombo->addItem(tr("С заглавной (Alpha 1.2.6, Beta 1.7.3, Snapshot 24w14a, Pre-Release)"), 1);
+m_versionFormatCombo->addItem(tr("Со строчной (alpha 1.2.6, beta 1.7.3, snapshot 24w14a, pre-release)"), 2);
+verFmtLayout->addWidget(verFmtLabel);
+verFmtLayout->addWidget(m_versionFormatCombo);
+verFmtLayout->addStretch();
+ui->verticalLayout_2->addLayout(verFmtLayout);
 
     loadSettings();
 
@@ -193,8 +206,11 @@ void LauncherPage::on_metadataEnableBtn_clicked()
 }
 
 void LauncherPage::applySettings()
+auto* s = APPLICATION->settings();
 {
-    auto* s = APPLICATION->settings();
+    if (m_versionFormatCombo) {
+    s->set("VersionDisplayFormat", m_versionFormatCombo->currentData().toInt());
+}
 
     // Updates
     if (APPLICATION->updater()) {
@@ -257,6 +273,13 @@ void LauncherPage::applySettings()
 void LauncherPage::loadSettings()
 {
     auto* s = APPLICATION->settings();
+    if (m_versionFormatCombo) {
+        int fmt = s->get("VersionDisplayFormat", 0).toInt();
+        int idx = m_versionFormatCombo->findData(fmt);
+        if (idx >= 0)
+            m_versionFormatCombo->setCurrentIndex(idx);
+    };
+    
     // Updates
     if (APPLICATION->updater()) {
         ui->autoUpdateCheckBox->setChecked(APPLICATION->updater()->getAutomaticallyChecksForUpdates());
