@@ -271,7 +271,9 @@ void LauncherPage::applySettings()
     s->set("SkipModpackUpdatePrompt", !ui->modpackUpdatePromptBtn->isChecked());
     s->set("DownloadGameFilesDuringInstanceCreation", ui->downloadGameFilesBtn->isChecked());
 }
+
 void LauncherPage::loadSettings()
+
 {
     auto* s = APPLICATION->settings();
     if (m_versionFormatCombo) {
