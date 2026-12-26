@@ -115,7 +115,7 @@ class VersionFormatDelegate : public QStyledItemDelegate {
     {
         QStyledItemDelegate::initStyleOption(option, index);
         if (index.column() == 0 && APPLICATION && APPLICATION->settings()) {
-            const int mode = APPLICATION->settings()->get("VersionDisplayFormat", 0).toInt();
+        const int mode = APPLICATION->settings()->get("VersionDisplayFormat").toInt();
             if (mode > 0) {
                 option->text = formatVersionDisplay(option->text, mode);
             }
