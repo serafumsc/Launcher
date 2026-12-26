@@ -14,7 +14,7 @@
  *  GNU General Public License for more details.
  *
  *  You should have received a copy of the GNU General Public License
- *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *  along with this program.  If not, see <https://gnu.org>.
  *
  * This file incorporates work covered by the following copyright and
  * permission notice:
@@ -25,7 +25,7 @@
  *      you may not use this file except in compliance with the License.
  *      You may obtain a copy of the License at
  *
- *          http://www.apache.org/licenses/LICENSE-2.0
+ *          http://apache.org
  *
  *      Unless required by applicable law or agreed to in writing, software
  *      distributed under the License is distributed on an "AS IS" BASIS,
@@ -40,11 +40,95 @@
 #include <QHeaderView>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QRegularExpression>
+#include <QStyledItemDelegate>
+
+#include "Application.h"
+#include "settings/SettingsObject.h"
+
+namespace {
+QString formatVersionDisplay(const QString& raw, int mode)
+{
+    if (mode <= 0 || raw.isEmpty())
+        return raw;
+
+    const bool cap = (mode == 1);
+    auto kw = [cap](const QString& titleCase) -> QString {
+        return cap ? titleCase : titleCase.toLower();
+    };
+
+    QString res = raw;
+
+    // 1. Старые эпохи (a1.2.6, b1.7.3, c0.30, inf-..., in-..., rd-...)
+    if (res.startsWith("inf-")) {
+        res = kw("Infdev") + " " + res.mid(4);
+    } else if (res.startsWith("in-")) {
+        res = kw("Indev") + " " + res.mid(3);
+    } else if (res.startsWith("rd-")) {
+        res = kw("Pre-Classic") + " " + res;
+    } else if (res.startsWith("c0.")) {
+        res = kw("Classic") + " " + res.mid(1);
+    } else if (res.startsWith('a') && res.size() > 1 && res[1].isDigit()) {
+        res = kw("Alpha") + " " + res.mid(1);
+    } else if (res.startsWith('b') && res.size() > 1 && res[1].isDigit()) {
+        res = kw("Beta") + " " + res.mid(1);
+    }
+
+    // 2. Экспериментальные снапшоты (1.18_experimental-snapshot-1 -> Experimental 1.18 (Snapshot 1))
+    QRegularExpression expRx(R"(^(.+?)_experimental-snapshot-(\d+)(.*)$)", QRegularExpression::CaseInsensitiveOption);
+    auto expMatch = expRx.match(res);
+    if (expMatch.hasMatch()) {
+        res = QString("%1 %2 (%3 %4)%5")
+                  .arg(kw("Experimental"), expMatch.captured(1), kw("Snapshot"), expMatch.captured(2), expMatch.captured(3));
+        return res;
+    }
+    if (res.contains("experimental", Qt::CaseInsensitive) && !res.startsWith("experimental", Qt::CaseInsensitive)) {
+        res = kw("Experimental") + " " + res;
+    }
+
+    // 3. Пре-релизы и релиз-кандидаты (1.21.4-pre1 / 1.21.4-rc1)
+    res.replace(QRegularExpression(R"(-pre(\d+))", QRegularExpression::CaseInsensitiveOption),
+                QString(" %1 \\1").arg(kw("Pre-Release")));
+    res.replace(QRegularExpression(R"(-rc(\d+))", QRegularExpression::CaseInsensitiveOption),
+                QString(" %1 \\1").arg(kw("Release Candidate")));
+
+    // 4. Снапшоты (24w14a или 26.1-snapshot-1)
+    if (res.contains("-snapshot-", Qt::CaseInsensitive)) {
+        res.replace(QRegularExpression(R"(-snapshot-(\d+))", QRegularExpression::CaseInsensitiveOption),
+                    QString(" %1 \\1").arg(kw("Snapshot")));
+    } else {
+        QRegularExpression snapRx(R"(^\d{2}w\d{2}[a-z].*$)");
+        if (snapRx.match(res).hasMatch()) {
+            res = kw("Snapshot") + " " + res;
+        }
+    }
+
+    return res;
+}
+
+class VersionFormatDelegate : public QStyledItemDelegate {
+   public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+   protected:
+    void initStyleOption(QStyleOptionViewItem* option, const QModelIndex& index) const override
+    {
+        QStyledItemDelegate::initStyleOption(option, index);
+        if (index.column() == 0 && APPLICATION && APPLICATION->settings()) {
+            const int mode = APPLICATION->settings()->get("VersionDisplayFormat").toInt();
+            if (mode > 0) {
+                option->text = formatVersionDisplay(option->text, mode);
+            }
+        }
+    }
+};
+}  // namespace
 
 VersionListView::VersionListView(QWidget* parent) : QTreeView(parent)
 {
     m_emptyString = tr("No versions are currently available.");
     setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    setItemDelegateForColumn(0, new VersionFormatDelegate(this));
 }
 
 void VersionListView::rowsInserted(const QModelIndex& parent, int start, int end)
